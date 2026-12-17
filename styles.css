@@ -782,7 +782,8 @@ button {
 /* 方案1：精简纸质答案区，追加入口跟随图片。 */
 .pa-paper-compact{margin:.8cqw 1.05cqw .55cqw;padding:.78cqw 1.05cqw;border:1px solid #e0ede5;border-radius:.45cqw;background:#f5faf7}
 .pa-paper-compact strong{font-size:1.45cqw}
-.pa-paper-compact p{margin:.15cqw 0 0;font-size:1.15cqw;color:#7d8780}
+.pa-paper-compact .pa-paper-head>div{display:flex;align-items:baseline;gap:.65cqw;flex:1;flex-wrap:wrap}
+.pa-paper-compact p{margin:0;font-size:1.15cqw;color:#7d8780;white-space:nowrap}
 .pa-paper-compact .pa-paper-head{gap:.75cqw}
 .pa-paper-compact .pa-upload-outline{color:#49b980;background:#fff;border:1px solid #64c492;padding:.55cqw .85cqw;font-size:1.24cqw!important}
 .pa-paper-compact .pa-photos{margin-top:.45cqw;padding:.15cqw 0;gap:.65cqw}
