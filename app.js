@@ -424,6 +424,13 @@ const padAnswer = (function makePadAnswer(){
     </svg>`}
   function paperCard(){
     const wide=plan===2;
+    if(!wide){
+      return `<section class="pa-paper pa-paper-compact" aria-label="本大题纸质答案">
+        <div class="pa-paper-head"><div><strong>纸质答案</strong><p>上传整道大题的答案</p></div>${photos.length?"":`<button class="pa-upload pa-upload-outline" data-pa-upload>${icon("upload")}上传答案</button>`}</div>
+        ${photos.length?`<div class="pa-photos">${photos.map((id,i)=>`<div class="pa-photo"><button class="pa-photo-preview" data-pa-preview="${id}" aria-label="查看第${i+1}张图片">${icon("photo")}<span>答案图片 ${i+1}</span></button><button class="pa-photo-remove" data-pa-remove="${id}" aria-label="删除第${i+1}张图片">×</button></div>`).join("")}<button class="pa-photo pa-photo-add" data-pa-upload aria-label="继续上传答案"><span aria-hidden="true">＋</span><small>继续上传</small></button></div>`:""}
+      </section>`
+    }
+
     return `<section class="pa-paper ${wide?"pa-paper-wide":"pa-paper-compact"}" aria-label="本大题纸质答案">
       ${wide?`<div class="pa-paper-wide-head"><strong>纸质答案</strong><p>本题各小题的纸质答案统一上传</p></div>`:`<div class="pa-paper-head"><div><span class="pa-level">大题级作答区</span><strong>纸质答案</strong><p>本题各小题的纸质答案统一上传</p></div><button class="pa-upload" data-pa-upload>${icon("upload")}${photos.length?"继续上传答案":"上传纸质答案"}</button></div>`}
       ${photos.length?`<div class="pa-photo-count">已上传 ${photos.length} 张图片</div><div class="pa-photos">${photos.map((id,i)=>`<div class="pa-photo"><button class="pa-photo-preview" data-pa-preview="${id}" aria-label="查看第${i+1}张图片">${icon("photo")}<span>答案图片 ${i+1}</span></button><button class="pa-photo-remove" data-pa-remove="${id}" aria-label="删除第${i+1}张图片">×</button></div>`).join("")}</div>${wide?`<button class="pa-upload pa-upload-more" data-pa-upload>${icon("upload")}继续上传答案</button>`:""}`:wide?`<div class="pa-paper-empty"><div class="pa-empty-icon">${icon("photo")}</div><button class="pa-upload" data-pa-upload>${icon("upload")}上传纸质答案</button><span>支持一次上传整道大题的作答图片</span></div>`:""}
@@ -431,7 +438,6 @@ const padAnswer = (function makePadAnswer(){
   }
   function pathMarkup(s){return `<polyline points="${s.points.map(p=>p.join(",")).join(" ")}" stroke="${s.color}" stroke-width="${s.width}" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
   function handCard(){return `<section class="pa-hand">
-    ${plan===1?'<div class="pa-hand-label">分小题手写作答</div>':""}
     <div class="pa-subtabs" role="tablist" aria-label="选择小题">${questions.map((q,i)=>`<button role="tab" aria-selected="${i===sub}" class="${i===sub?"is-active":""}" data-pa-sub="${i}">第${i+1}小题(4分)</button>`).join("")}</div>
     <div class="pa-hand-content"><div class="pa-subquestion">${questions[sub]}</div>
     <div class="pa-tools" aria-label="手写工具">${[["pen","签字笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空当前小题"],["lines","切换横线"]].map(([name,label])=>`<button data-pa-tool="${name}" class="${tool===name?"is-active":""}" title="${label}" aria-label="${label}">${icon(name)}</button>`).join("")}</div>

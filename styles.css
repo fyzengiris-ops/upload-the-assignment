@@ -778,3 +778,14 @@ button {
 .pa-dialog-head{padding:14px 18px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between}.pa-dialog-head button{border:0;background:none;font-size:22px;color:#666}
 .pa-dialog-body{padding:12px 18px 20px}.pa-mock-preview{display:grid;place-items:center;min-height:180px;background:#f8faf9;color:#619278}.pa-mock-preview svg{width:55px;height:55px}
 @media(max-width:750px){.pa-plan-control{margin-left:2px;gap:0}.pa-plan-control>span{display:none}.pa-plan-control button{padding:7px 8px}.pa-shell{padding:8px 0}.pa-frame{width:100%}}
+
+/* 方案1：精简纸质答案区，追加入口跟随图片。 */
+.pa-paper-compact{margin:.8cqw 1.05cqw .55cqw;padding:.78cqw 1.05cqw;border:1px solid #e0ede5;border-radius:.45cqw;background:#f5faf7}
+.pa-paper-compact strong{font-size:1.45cqw}
+.pa-paper-compact p{margin:.15cqw 0 0;font-size:1.15cqw;color:#7d8780}
+.pa-paper-compact .pa-paper-head{gap:.75cqw}
+.pa-paper-compact .pa-upload-outline{color:#49b980;background:#fff;border:1px solid #64c492;padding:.55cqw .85cqw;font-size:1.24cqw!important}
+.pa-paper-compact .pa-photos{margin-top:.45cqw;padding:.15cqw 0;gap:.65cqw}
+.pa-paper-compact .pa-photo-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18cqw;border:1px dashed #9dcbb0;color:#49b980;background:#fff;padding:0}
+.pa-paper-compact .pa-photo-add span{font-size:2cqw;line-height:1}
+.pa-paper-compact .pa-photo-add small{font-size:.9cqw;line-height:1.2}
