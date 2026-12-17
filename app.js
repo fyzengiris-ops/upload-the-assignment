@@ -66,6 +66,7 @@ function terminalToolbar() {
         <button class="terminal-option ${currentTerminal === "mobile" ? "active" : ""}" type="button" data-terminal="mobile">手机端</button>
         <button class="terminal-option ${currentTerminal === "teacher" ? "active" : ""}" type="button" data-terminal="teacher">PAD教师端-批改</button>
         <button class="terminal-option ${currentTerminal === "review" ? "active" : ""}" type="button" data-terminal="review">PAD教师端-作业讲评</button>
+        <button class="terminal-option ${currentTerminal === "classReview" ? "active" : ""}" type="button" data-terminal="classReview">PAD教师端-课内作业讲评</button>
       </div>
       <button class="logic-toggle" type="button" data-open-logic>业务逻辑</button>
     </div>
@@ -73,6 +74,7 @@ function terminalToolbar() {
 }
 
 function logicSidebar() {
+  if(currentTerminal==="classReview") return `<div class="logic-overlay" data-logic-overlay hidden></div><aside class="logic-sidebar" data-logic-sidebar aria-label="课内作业讲评影响范围" aria-hidden="true"><div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">关联业务</span><h2>课内作业讲评</h2></div><button class="logic-close" data-close-logic aria-label="关闭">×</button></div><div class="logic-sidebar-content"><h3>现有操作链路</h3><p>课内作业讲评 → 答题详情分值统计条 → 单项成绩详情 → 点击学生头像 → 学生答题记录。</p><h3>关联影响</h3><p>按小题查看学生答题记录时，需考虑大题级作答图片与小题级独立作答内容的展示。此处暂复原现有业务，具体兼容规则待确认。</p><p>统计、图片及课堂操作均为原型示例，不接入真实业务服务。</p></div></aside>`;
   if(currentTerminal==="review") return `
     <div class="logic-overlay" data-logic-overlay hidden></div><aside class="logic-sidebar" data-logic-sidebar aria-label="作业讲评影响范围" aria-hidden="true"><div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">关联业务</span><h2>作业讲评</h2></div><button class="logic-close" data-close-logic aria-label="关闭">×</button></div><div class="logic-sidebar-content"><h3>现有操作链路</h3><p>作业首页 → 更多操作 → 作业讲评 → 点击分值分布 → 答题详情 → 点击学生姓名 → 查看学生作答内容。</p><h3>本次调整影响</h3><p>讲评按小题查看学生作答时，需关注大题级答案和子题级独立答案的读取及展示规则。本入口用于展示受影响的现有业务链路，具体兼容规则待确认。</p><p>示例数据及学生作答图片为原型模拟，不连接真实服务。</p></div></aside>`;
   if(currentTerminal==="teacher") return `
@@ -197,7 +199,7 @@ function renderPreview(content) {
   app.querySelectorAll("[data-terminal]").forEach((button) => {
     button.addEventListener("click", () => {
       const nextTerminal = button.dataset.terminal;
-      if(["teacher","review"].includes(nextTerminal) || ["teacher","review"].includes(currentTerminal)) currentPage = "home";
+      if(["teacher","review","classReview"].includes(nextTerminal) || ["teacher","review","classReview"].includes(currentTerminal)) currentPage = "home";
       currentTerminal = nextTerminal;
       renderCurrentPage();
     });
@@ -396,6 +398,7 @@ function showToast(message) {
 }
 
 function renderCurrentPage() {
+  if(currentTerminal === "classReview"){classReviewPad.render();return;}
   if(currentTerminal === "review"){reviewPad.render();return;}
   if(currentTerminal === "teacher"){teacherPad.render();return;}
   if (currentPage === "answer") {
@@ -729,6 +732,53 @@ const reviewPad = (function makeReview(){
     bind("[data-rv-comment]",()=>showToast("讲评批注入口（原型示意）"));
   }
   return {render(){page==="review"?review():home()}};
+})();
+
+const classReviewPad = (function makeClassReview(){
+  let page="review",sub=0,question=15,detail="detail",panel=true,selected=false,flowers=0,flags=[false,false,false],tool="pen",showAnswer=true,marks=[];
+  const groups=["全错","(0-1]分","(1-2]分","(2-3]分","(3-4)分","全对"];
+  function bind(s,fn){app.querySelectorAll(s).forEach(e=>e.addEventListener("click",()=>fn(e)))}
+  const frac=(n,d)=>`<span class="rv-frac"><span>${n}</span><span>${d}</span></span>`;
+  function stem(){return `<div>在① ${frac("b","a")} = ${frac("cos B + 1","√3 sin A")}，② 2b sin A = a tan B，③ (a − c) sin A + c sin(A + B)，补充在下面的横线上，并加以解答。</div><div>已知 △ABC 的内角 A，B，C 所对的边分别是 a，b，c，满足____。</div>`}
+  function picture(){return `<div class="cr-picture" role="img" aria-label="学生作答图片示意：自适应学习页面"><div class="cr-pic-top"><small>4:31　返回 ···</small><span>自适应学习</span><small>◉ ◇ 88%</small></div><div class="cr-pic-subject">英语　　 <b>数学</b>　　 物理　　 化学　　 生物 <span>学情报告</span></div><div class="cr-pic-layout"><div class="cr-pic-tree"><div class="cr-pic-chapter"><strong>27.2 反比例函数的图象和性质 ⌄</strong><small>人教版 · 九年级上 ⇄</small></div><div class="cr-pic-node-space"><small>切换背景　可溯源</small><div class="cr-pic-nodes">${["反比例函数的性质","反比例函数的图象","反比例函数系数k的几何意义","反比例函数与一次函数的交点问题"].map(n=>`<div><i>◈</i><span><em>常考</em> ${n}</span></div>`).join("")}</div></div><div class="cr-pic-legend">掌握程度 ⓘ　🟢 精通　🔵 熟练掌握　🟡 基本掌握　🟠 初步掌握　⚪ 未练习 <b>学前诊断</b></div></div><div class="cr-pic-side"><section><strong>知识点掌握统计</strong><small>未练习：4</small><div class="cr-robot"><div>◉　◉</div><i></i></div><p>知识点待解锁，快开启首次练习吧</p></section><section class="cr-practice">练习记录</section><section><strong>小乐老师推荐</strong><p>课程中心　›　精选卷</p><div class="cr-pic-course">▣</div></section></div></div></div>`}
+  function avatar(){return `<svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="44" fill="#effbf5"/><circle cx="45" cy="32" r="25" fill="#c6efd9"/><path d="M12 77a37 29 0 0 1 66 0A44 44 0 0 1 12 77" fill="#c6efd9"/></svg>`}
+  function layout(content,cls,aria){renderPreview(`<div class="prototype-shell tg-shell"><section class="cr-frame ${cls}" aria-label="${aria}">${content}</section></div>`)}
+  function review(){
+    page="review";
+    layout(`<header class="cr-header cr-main-header"><div class="cr-left-head"><button data-cr-report>〈 作业报告</button><span>杨莉莉作业讲评</span><span class="cr-class-tag">课中</span></div><div class="cr-toolbar"><button data-cr-tool="pen" class="${tool==="pen"?"active":""}" aria-label="画笔">✎</button><button data-cr-tool="eraser" class="${tool==="eraser"?"active":""}" aria-label="橡皮擦">◇</button><button data-cr-clear aria-label="清空笔迹">▤</button></div><div class="cr-switches">${["标记","答案","同步"].map((x,i)=>`<button class="cr-toggle ${flags[i]?"on":""}" data-cr-flag="${i}" role="switch" aria-checked="${flags[i]}"><i></i>${x}</button>`).join("")}</div><button data-cr-list>作业列表 〉</button></header>
+    <div class="cr-review-body ${panel?"":"no-panel"}"><section class="cr-question-pane"><div class="cr-question-title">第一大题 <small>（共17题，总分71分，该题8分）</small></div><div class="cr-question-scroll"><div class="cr-rate">班级正确率：<i></i></div><div class="cr-stem rv-formula">${stem()}</div><div class="cr-subquestion"><span>第${sub+1}小题(4分)</span><p>${sub===0?"求角 B；":"求 △ABC 的面积。"}</p></div><button class="cr-view-answer" data-cr-view>${showAnswer?"查看作答":"查看作答"}</button>${showAnswer?`<div class="cr-inline-picture">${picture()}</div>`:""}</div></section>
+    ${panel?`<aside class="cr-detail-pane"><div class="cr-detail-tabs"><button data-cr-tab="overview" class="${detail==="overview"?"active":""}">答题概览</button><button data-cr-tab="detail" class="${detail==="detail"?"active":""}">答题详情</button><button data-cr-panel aria-label="关闭答题详情">×</button></div><div class="cr-detail-count"><div><button data-cr-prev aria-label="上一题">↶</button> <b>${question}</b>/17题 <button data-cr-next aria-label="下一题">↷</button></div><span>平均正确率：0%</span></div><div class="cr-detail-sub"><button data-cr-sub-prev ${sub===0?"disabled":""} aria-label="上一小题">‹</button><span>第${sub+1}小题　平均得分:0分</span><button data-cr-sub-next ${sub===1?"disabled":""} aria-label="下一小题">›</button></div>${detail==="detail"?`<div class="cr-bars">${groups.map((g,i)=>`<button class="cr-bar" data-cr-group="${i}" ${i?"disabled":""} aria-label="${g} ${i?0:1}人 占比${i?0:100}%"><span>${g}</span><div><i><b style="width:${i?0:100}%"></b></i><small>${i?0:1}人 占比${i?0:100}.0%</small></div></button>`).join("")}</div>`:`<div class="cr-overview"><p>第${question}题　平均正确率：0%</p><button class="tg-primary" data-cr-tab="detail">查看答题详情</button></div>`}</aside>`:`<button class="cr-reopen" data-cr-panel>答题详情</button>`}</div>`,
+    "cr-review","PAD教师端课内作业讲评");
+    bind("[data-cr-group]",e=>{if(!e.disabled){selected=false;page="group";render()}});
+    bind("[data-cr-tab]",e=>{detail=e.dataset.crTab;review()});
+    bind("[data-cr-panel]",()=>{panel=!panel;review()});
+    bind("[data-cr-prev]",()=>{question=Math.max(1,question-1);review()});
+    bind("[data-cr-next]",()=>{question=Math.min(17,question+1);review()});
+    bind("[data-cr-sub-prev]",()=>{sub=Math.max(0,sub-1);review()});
+    bind("[data-cr-sub-next]",()=>{sub=Math.min(1,sub+1);review()});
+    bind("[data-cr-view]",()=>{showAnswer=!showAnswer;review()});
+    bind("[data-cr-tool]",e=>{tool=e.dataset.crTool;review()});
+    bind("[data-cr-clear]",()=>showToast("笔迹清空入口（示意）"));
+    bind("[data-cr-flag]",e=>{const i=Number(e.dataset.crFlag);flags[i]=!flags[i];review()});
+    bind("[data-cr-list]",()=>showToast("作业列表入口（非本次原型范围）"));
+    bind("[data-cr-report]",()=>{currentTerminal="review";renderCurrentPage()});
+  }
+  function group(){
+    page="group";
+    layout(`<header class="cr-header cr-group-header"><button data-cr-back>〈 返回</button><span>单项成绩详情</span><span></span></header><div class="cr-group-body"><p>全错共1人，占比100%</p><button class="cr-avatar ${selected?"selected":""}" data-cr-student aria-label="查看杨莉莉答题记录">${avatar()}<span>杨莉莉</span>${flowers?`<small>红花 ${flowers}</small>`:""}</button></div><footer class="cr-flowers">${[1,2,3,-1,-2,-3].map(n=>`<button data-cr-flower="${n}" ${n<0&&flowers<Math.abs(n)?"disabled":""}>红花${n>0?"+":""}${n}</button>`).join("")}</footer>`,
+    "cr-group","单项成绩详情");
+    bind("[data-cr-back]",()=>{page="review";render()});
+    bind("[data-cr-student]",()=>{page="record";render()});
+    bind("[data-cr-flower]",e=>{if(!e.disabled){flowers=Math.max(0,flowers+Number(e.dataset.crFlower));group()}});
+  }
+  function record(){
+    page="record";
+    layout(`<header class="cr-header cr-record-header"><span>杨莉莉的答题记录</span><button data-cr-close aria-label="关闭答题记录">×</button></header><div class="cr-record-title"><span>第一大题</span><span><b>${question}</b>/17题</span></div><div class="cr-record-scroll"><div class="cr-record-sub"><span>第${sub+1}小题</span><span><b>${sub+1}</b>/2题</span></div><div class="cr-record-score">× 0</div><div class="cr-record-picture">${picture()}<svg class="cr-red-marks" viewBox="0 0 100 220" aria-hidden="true"><path d="M91 8Q34 89 18 179M65 46Q20 107 8 159M21 181q4 18 -7 29" stroke="#bd352b" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div></div>`,
+    "cr-record","杨莉莉的答题记录");
+    bind("[data-cr-close]",()=>{page="group";render()});
+  }
+  function render(){if(page==="group")group();else if(page==="record")record();else review()}
+  return {render};
 })();
 
 navigate(currentPage);
