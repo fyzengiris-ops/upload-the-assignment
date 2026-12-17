@@ -565,7 +565,7 @@ const teacherPad = (function makeTeacher(){
       <div class="tg-image-heading"><span class="tg-section-name">${title}</span><span class="tg-image-type">${title==="作答内容"&&key!=="whole"?img.type:""}</span></div>
       <div class="tg-image-tools">${[["rotate","旋转"],["pen","批改笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空笔迹"],["expand","放大"]].map(([t,l])=>`<button aria-label="${l}" title="${l}" data-tg-tool="${t}" data-tg-image="${img.id}" class="${pen===t?"active":""}">${icon(t)}</button>`).join("")}</div>
       <div class="tg-image-stage">${answerSvg(img,true)}</div>
-      ${images.length>1?`<div class="tg-image-pager"><button data-tg-page="${key}" data-tg-index="${index-1}" ${index===0?"disabled":""} aria-label="上一张">‹</button><span>${index+1}/${images.length}</span><button data-tg-page="${key}" data-tg-index="${index+1}" ${index===images.length-1?"disabled":""} aria-label="下一张">›</button></div><div class="tg-thumbs">${images.map((im,i)=>`<button data-tg-page="${key}" data-tg-index="${i}" class="${index===i?"active":""}" aria-label="第${i+1}张${im.type}">${icon("image")}<span>${i+1}${key==="whole"?"":` · ${im.type}`}</span></button>`).join("")}</div>`:""}
+      ${images.length>1?`<div class="tg-image-pager"><button data-tg-page="${key}" data-tg-index="${index-1}" ${index===0?"disabled":""} aria-label="上一张">‹</button><span>${index+1}/${images.length}</span><button data-tg-page="${key}" data-tg-index="${index+1}" ${index===images.length-1?"disabled":""} aria-label="下一张">›</button></div>`:""}
       </div>`;
   }
   const noteLabels={text:"图文批注",voice:"语音批注",image:"图片批注",course:"微课批注"};
