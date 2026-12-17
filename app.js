@@ -62,8 +62,9 @@ function terminalToolbar() {
     <div class="terminal-toolbar" aria-label="终端预览切换">
       <span class="terminal-toolbar-label">查看终端</span>
       <div class="terminal-switch" role="group" aria-label="选择查看终端">
-        <button class="terminal-option ${currentTerminal === "pad" ? "active" : ""}" type="button" data-terminal="pad">PAD端</button>
+        <button class="terminal-option ${currentTerminal === "pad" ? "active" : ""}" type="button" data-terminal="pad">PAD学生端</button>
         <button class="terminal-option ${currentTerminal === "mobile" ? "active" : ""}" type="button" data-terminal="mobile">手机端</button>
+        <button class="terminal-option ${currentTerminal === "teacher" ? "active" : ""}" type="button" data-terminal="teacher">PAD教师端</button>
       </div>
       <button class="logic-toggle" type="button" data-open-logic>业务逻辑</button>
     </div>
@@ -71,6 +72,12 @@ function terminalToolbar() {
 }
 
 function logicSidebar() {
+  if(currentTerminal==="teacher") return `
+    <div class="logic-overlay" data-logic-overlay hidden></div>
+    <aside class="logic-sidebar" data-logic-sidebar aria-label="教师端批改业务规则" aria-hidden="true">
+      <div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">教师端批改调整</span><h2>大题与子题作答展示规则</h2></div><button class="logic-close" data-close-logic aria-label="关闭业务逻辑">×</button></div>
+      <div class="logic-sidebar-content"><h3>一、大题级作答</h3><ul><li>存在大题级作答图片时，在学生答案区域顶部统一展示，按上传顺序切换查看，不在各小题下重复展示。</li><li>不存在大题级作答图片时，不展示大题作答区域。</li></ul><h3>二、子题级作答</h3><ul><li>有独立纸质答案或有效手写内容时，沿用原有子题作答图片展示及批改方式。</li><li>无独立作答且有大题级作答时，不展示子题作答图片区，只保留评分及批注。</li><li>大题、子题均无作答时，沿用未作答展示逻辑。</li></ul><h3>三、评分与批注</h3><ul><li>各小题独立评分，批注及批注结果展示在对应小题下方；大题得分为各小题得分之和。</li><li>大题图片批改笔迹归属于大题图片；子题图片笔迹归属于对应子题图片。</li></ul><h3>四、原型场景</h3><p>第一大题：仅大题作答；第二大题：混合作答；第三大题：仅子题作答。示例题干相同，用于对比布局。</p><p>图像、学生信息、语音、微课为模拟数据，不连接实际业务服务。</p></div>
+    </aside>`;
   return `
     <div class="logic-overlay" data-logic-overlay hidden></div>
     <aside class="logic-sidebar" data-logic-sidebar aria-label="带子题大题的作答与批改业务规则" aria-hidden="true">
@@ -186,7 +193,9 @@ function renderPreview(content) {
 
   app.querySelectorAll("[data-terminal]").forEach((button) => {
     button.addEventListener("click", () => {
-      currentTerminal = button.dataset.terminal;
+      const nextTerminal = button.dataset.terminal;
+      if(nextTerminal === "teacher" || currentTerminal === "teacher") currentPage = "home";
+      currentTerminal = nextTerminal;
       renderCurrentPage();
     });
   });
@@ -384,6 +393,7 @@ function showToast(message) {
 }
 
 function renderCurrentPage() {
+  if(currentTerminal === "teacher"){teacherPad.render();return;}
   if (currentPage === "answer") {
     if (currentTerminal === "pad") { padAnswer.render(); return; }
     currentPage = "home";
@@ -488,6 +498,156 @@ const padAnswer = (function makePadAnswer(){
     drawSetup();
   }
   return {render};
+})();
+
+const teacherPad = (function makeTeacher(){
+  const qs=["求轻绳OA、OB的拉力大小；","求物块乙对水平台面的摩擦力；","欲使物块乙在水平台面上不滑动，求物块乙的最小质量。"];
+  const labels=["仅大题作答","混合作答","仅子题作答"], digits=["一","二","三"];
+  const answerLines=[
+    ["（1）对结点O受力分析，由平衡条件得","T_OA cosθ = mg","T_OA = mg / cosθ","T_OB = T_OA sinθ = mg tanθ"],
+    ["（2）物块乙在水平面上静止","由水平方向受力平衡可得","f = T_OB = mg tanθ","方向：水平向右（乙对台面）"],
+    ["（3）设物块乙的质量为 M","由最大静摩擦力等于滑动摩擦力","μMg ≥ mg tanθ","M ≥ m tanθ / μ"]
+  ];
+  const mk=(id,type,lines)=>({id,type,lines,rotation:0,marks:[]});
+  const whole=(n)=>[mk("g"+n+"-1","纸质答案",answerLines[0].concat(answerLines[1])),mk("g"+n+"-2","纸质答案",answerLines[2])];
+  const blank=()=>({score:null,notes:[],images:[]});
+  const records=Array.from({length:3},()=>({whole:[],parts:Array.from({length:3},blank),collapsed:false,analysis:false,finished:false}));
+  records[0].whole=whole(1);
+  records[1].whole=whole(2);
+  records[1].parts[1].images=[mk("m2-h","手写答案",["（2）补充：物块乙受到向右的拉力","f = T_OB = mg tanθ","物块乙对水平台面的摩擦力向右。"])];
+  records[1].parts[2].images=[mk("m3-p","纸质答案",answerLines[2]),mk("m3-h","手写答案",["（3）补充计算：","M_min = m tanθ / μ"])];
+  for(let i=0;i<3;i++)records[2].parts[i].images=[mk("s"+i+"-p","纸质答案",answerLines[i])];
+  records[2].parts[1].images.push(mk("s1-h","手写答案",["（2）补充说明","摩擦力大小为 mg tanθ"]));
+  records[0].parts[0].score=4;
+  records[0].parts[0].notes=[{id:1,type:"text",text:"受力分析正确，解题过程完整。",scope:"当前学生"}];
+  records[1].parts[1].score=3;
+  records[1].parts[1].notes=[{id:2,type:"voice",text:"语音批注（示意）",scope:"当前学生"},{id:3,type:"text",text:"注意区分物块所受摩擦力与物块对台面的摩擦力。",scope:"当前学生"}];
+  records[2].parts[0].notes=[{id:4,type:"course",text:"受力分析与共点力平衡",scope:"当前学生"}];
+  let serial=4, active=0, tab="pending", pen="pen", picks={}, completed=false;
+  let page="home";
+  const escapeText=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const iconPaths={
+    rotate:'<path d="M3 11a9 9 0 1 1 3 7M3 4v7h7"/>',pen:'<path d="m3 17 13-13 4 4L7 21H3zM13 7l4 4"/>',pencil:'<path d="m3 17 13-13 4 4L7 21H3zM13 7l4 4M3 17l4 4"/>',
+    eraser:'<path d="m4 14 9-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 9H9zM8 10l8 8M13 21h9"/>',
+    trash:'<path d="M4 6h16M9 3h6M6 6l1 15h10l1-15M10 9v9m4-9v9"/>',expand:'<path d="M9 3H3v6M15 3h6v6M3 15v6h6m6 0h6v-6"/>',
+    image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/>',
+    mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/>',text:'<path d="M4 5h16M12 5v15m-5 0h10"/>',course:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 6 3-6 3z"/>',
+    play:'<circle cx="12" cy="12" r="10"/><path d="m10 7 7 5-7 5z"/>',check:'<path d="m4 12 5 5L20 6"/>'
+  };
+  function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name]||""}</svg>`}
+  function bind(selector,fn){app.querySelectorAll(selector).forEach(el=>el.addEventListener("click",()=>fn(el)))}
+  function status(){return `<div class="tg-status"><span>6:34 <small>▣</small></span><span>◉ ◇ ▰ ▴</span></div>`}
+  function diagram(){return `<svg class="tg-diagram" viewBox="0 0 160 125" aria-label="三段轻绳示意图" role="img"><g fill="none" stroke="#555" stroke-width="1.6"><path d="M12 65h74l35-52M86 65v37M109 13h37M12 65l-5 6m15-6-5 6m15-6-5 6m15-6-5 6"/><rect x="33" y="49" width="22" height="16"/><rect x="78" y="102" width="16" height="16"/><path d="M86 65V28" stroke-dasharray="3 3"/></g><g font-size="10" fill="#555"><text x="38" y="60">乙</text><text x="81" y="114">甲</text><text x="92" y="76">O</text><text x="60" y="46">B</text><text x="122" y="29">A</text><text x="90" y="41">θ</text></g></svg>`}
+  function home(){
+    page="home";
+    const rows=[{title:"2026-12-16 小学数学试卷",time:"16:54",ai:false},{title:"广东省阳江一中高二（上）大练习数学试卷（六）",time:"14:10",ai:true},{title:"广东省阳江一中高二（上）大练习数学试卷（六）",time:"11:52",ai:false}];
+    renderPreview(`<div class="prototype-shell tg-shell"><section class="tg-home" aria-label="PAD教师端作业首页">
+      <header class="tg-green">${status()}<div class="tg-home-nav"><button data-tg-home-back>〈 返回</button><span>作业</span><span>口语中心</span></div></header>
+      <div class="tg-home-tabs"><button data-tg-tab="pending" class="${tab==="pending"?"active":""}">待批改(${completed?38:39})</button><button data-tg-tab="all" class="${tab==="all"?"active":""}">全部</button><button class="tg-filter" data-tg-filter>筛选 ▾</button></div>
+      <div class="tg-home-list">${rows.map((r,i)=>`<article class="tg-assignment"><div class="tg-assignment-head"><span class="tg-ended">已结束</span><strong>2026年12月16日数学作业</strong><div class="tg-assignment-meta">▤ 一年级(2)班　▣ 2026-12-16 ${r.time} ~ 2026-12-17 ${r.time}</div></div><div class="tg-assignment-body"><div class="tg-file"><span>试卷</span></div><div class="tg-assignment-info"><div class="tg-assignment-title">${r.title}${r.ai?'<small>AI批改</small>':""}</div><div class="tg-stats">提交人数：<b>1/4</b>　${r.ai?'AI批改人数：<b>1/1</b>　复批人数：<b>0/1</b>':`批改人数：<b>${i===0&&completed?"1":"0"}/1</b>`}　平均分：--</div></div><button class="tg-outline" data-tg-more>更多操作 ▾</button><button class="tg-primary" data-tg-enter>${i===0&&completed?"查看":r.ai?"复批":"批改"}</button></div></article>`).join("")}</div>
+      <button class="tg-assign-button" data-tg-assign>布置作业</button>
+      </section></div>`);
+    bind("[data-tg-enter]",()=>{active=0;grade(false)});
+    bind("[data-tg-tab]",el=>{tab=el.dataset.tgTab;home()});
+    bind("[data-tg-more]",()=>showToast("更多操作（原型示意）"));
+    bind("[data-tg-filter]",()=>showToast("筛选入口（原型示意）"));
+    bind("[data-tg-assign]",()=>showToast("布置作业入口（原型示意）"));
+    bind("[data-tg-home-back]",()=>{currentTerminal="pad";currentPage="home";renderCurrentPage()});
+  }
+  function answerSvg(img,interactive=false){
+    const h=Math.max(170,55+img.lines.length*28);
+    return `<svg class="tg-answer-svg ${interactive?"tg-ink":""}" ${interactive?`data-tg-ink="${img.id}"`:""} viewBox="0 0 560 ${h}" role="img" aria-label="${img.type}示例图片" style="transform:rotate(${img.rotation}deg)"><rect width="560" height="${h}" fill="${img.type==="手写答案"?"#ffffff":"#fcfbf7"}"/>${Array.from({length:Math.ceil(h/28)},(_,i)=>`<path d="M20 ${30+i*28} H540" stroke="#e8e7e0" stroke-width=".8"/>`).join("")}<g fill="#3c4248" font-size="18" font-style="italic" font-family="KaiTi, STKaiti, serif">${img.lines.map((line,i)=>`<text x="${i===0?23:40}" y="${29+i*28}">${escapeText(line)}</text>`).join("")}</g><g fill="none" stroke-linecap="round" stroke-linejoin="round">${img.marks.map(m=>`<polyline points="${m.points.map(p=>p.join(",")).join(" ")}" stroke="${m.color}" stroke-width="${m.width}"/>`).join("")}</g></svg>`;
+  }
+  function imageGroup(images,key,title){
+    if(!images.length)return "";
+    const index=Math.min(picks[key]||0,images.length-1),img=images[index];
+    return `<div class="tg-image-group">
+      <div class="tg-image-heading"><span class="tg-section-name">${title}</span><span class="tg-image-type">${title==="作答内容"&&key!=="whole"?img.type:""}</span></div>
+      <div class="tg-image-tools">${[["rotate","旋转"],["pen","批改笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空笔迹"],["expand","放大"]].map(([t,l])=>`<button aria-label="${l}" title="${l}" data-tg-tool="${t}" data-tg-image="${img.id}" class="${pen===t?"active":""}">${icon(t)}</button>`).join("")}</div>
+      <div class="tg-image-stage">${answerSvg(img,true)}</div>
+      ${images.length>1?`<div class="tg-image-pager"><button data-tg-page="${key}" data-tg-index="${index-1}" ${index===0?"disabled":""} aria-label="上一张">‹</button><span>${index+1}/${images.length}</span><button data-tg-page="${key}" data-tg-index="${index+1}" ${index===images.length-1?"disabled":""} aria-label="下一张">›</button></div><div class="tg-thumbs">${images.map((im,i)=>`<button data-tg-page="${key}" data-tg-index="${i}" class="${index===i?"active":""}" aria-label="第${i+1}张${im.type}">${icon("image")}<span>${i+1}${key==="whole"?"":` · ${im.type}`}</span></button>`).join("")}</div>`:""}
+      </div>`;
+  }
+  const noteLabels={text:"图文批注",voice:"语音批注",image:"图片批注",course:"微课批注"};
+  function noteMarkup(note,i){
+    const content=note.type==="voice"?`<button class="tg-audio" data-tg-audio>${icon("play")}<span class="tg-audio-track"></span><span>0秒/2秒</span></button>`:note.type==="course"?`<button class="tg-course" data-tg-note-preview="${note.id}" data-tg-part="${i}">${icon("course")}<span>${escapeText(note.text)}</span></button>`:note.type==="image"?`<button class="tg-note-image" data-tg-note-preview="${note.id}" data-tg-part="${i}">${icon("image")}<span>${escapeText(note.text)}</span></button>`:`<div class="tg-note-text">${escapeText(note.text)}</div>`;
+    return `<div class="tg-note"><div class="tg-note-head"><span class="tg-section-name">${noteLabels[note.type]}</span><button data-tg-delete-note="${note.id}" data-tg-part="${i}" title="删除批注" aria-label="删除批注">${icon("trash")}</button></div>${content}<div class="tg-note-scope">♧ ${note.scope}</div></div>`;
+  }
+  function partMarkup(part,i,hasWhole){
+    return `<section class="tg-part ${part.images.length?"has-images":""}" aria-label="第${i+1}小题批改">
+      ${part.images.length||!hasWhole?`<div class="tg-part-title">（${i+1}） (4分)</div>${part.images.length?imageGroup(part.images,"p"+i,"作答内容"):'<div class="tg-no-answer">作答内容：未作答</div>'}`:""}
+      <div class="tg-score-row">${part.images.length||!hasWhole?"":`<span class="tg-score-label">（${i+1}）(4分)</span>`}<div class="tg-score-buttons">${[0,1,2,3,4].map(s=>`<button data-tg-score="${s}" data-tg-part="${i}" class="${part.score===s?"active":""}">${s===4?"满分":s+"分"}</button>`).join("")}</div><input class="tg-score-input" data-tg-input="${i}" type="number" min="0" max="4" step="0.5" value="${part.score??""}" placeholder="—" aria-label="第${i+1}小题得分"><button class="tg-comment" data-tg-comment="${i}">批注</button></div>
+      ${part.notes.map(n=>noteMarkup(n,i)).join("")}
+      </section>`;
+  }
+  function allImages(){const r=records[active];return r.whole.concat(...r.parts.map(p=>p.images))}
+  function findImage(id){return allImages().find(i=>i.id===id)}
+  function dialog(title,body){
+    const d=app.querySelector(".tg-dialog");
+    d.querySelector(".tg-dialog-title").textContent=title;d.querySelector(".tg-dialog-body").innerHTML=body;d.showModal();return d;
+  }
+  function grade(keepScroll=true){
+    page="grade";
+    const old=app.querySelector(".tg-answer-scroll"), scroll=keepScroll&&old?old.scrollTop:0;
+    const r=records[active],hasWhole=r.whole.length>0;
+    const total=r.parts.reduce((sum,p)=>sum+(p.score??0),0), allDone=records.every(q=>q.parts.every(p=>p.score!==null));
+    renderPreview(`<div class="prototype-shell tg-shell tg-grade-shell"><section class="tg-grade" aria-label="PAD教师端批改页面">
+      <header class="tg-green">${status()}<div class="tg-grade-nav"><button data-tg-back>〈 返回</button><button data-tg-back>关闭</button><span>2026-12-16 小学数学试卷</span><button data-tg-grading-mode>按题批改 ▾</button><button data-tg-grading-mode>···</button></div></header>
+      <div class="tg-question-tabs" role="tablist" aria-label="大题切换">${records.map((q,i)=>`<button role="tab" aria-selected="${i===active}" data-tg-question="${i}" class="${i===active?"active":""}">第${digits[i]}大题1${q.parts.some(p=>p.score===null)?'<i></i>':""}</button>`).join("")}</div>
+      <section class="tg-stem ${r.collapsed?"collapsed":""}"><div class="tg-stem-body">${active+1}. (12分) 【2024秋·肇庆期末】如图所示，质量为m的物块甲通过三段轻绳相连，三段轻绳的结点为O，轻绳OB水平B端与水平台面上的物块乙相连，轻绳OA与竖直方向的夹角为θ，物块甲及物块乙均处于静止状态，物块乙与水平面之间的动摩擦因数为μ，重力加速度为g，设最大静摩擦力等于滑动摩擦力。${diagram()}${qs.map((q,i)=>`<p>(${i+1})${q}</p>`).join("")}</div><button class="tg-stem-toggle" data-tg-collapse>${r.collapsed?"展开 ⌄":"收起 ⌃"}</button></section>
+      <div class="tg-answer-scroll"><article class="tg-student-card">
+      <div class="tg-student-head"><strong>学生A答案</strong><span>得分 <b data-tg-total>${total}</b>/12</span></div>
+      ${hasWhole?imageGroup(r.whole,"whole","整题作答内容"):""}
+      <button class="tg-analysis" data-tg-analysis>答案与解析 ${r.analysis?"⌃":"⌄"}</button>
+      ${r.analysis?`<div class="tg-analysis-content">${answerLines.map((lines,i)=>`<p><b>(${i+1})</b> ${lines.slice(1).join("；")}</p>`).join("")}</div>`:""}
+      ${r.parts.map((p,i)=>partMarkup(p,i,hasWhole)).join("")}
+      </article></div>
+      <button class="tg-finish ${allDone?"ready":""}" data-tg-finish>批改<br>完成</button>
+      <footer class="tg-system-nav" aria-hidden="true"><span>◀</span><span>●</span><span>■</span><span>▼</span></footer>
+      <dialog class="tg-dialog"><div class="tg-dialog-head"><strong class="tg-dialog-title"></strong><button data-tg-dialog-close aria-label="关闭">×</button></div><div class="tg-dialog-body"></div></dialog>
+      </section></div>`);
+    const scroller=app.querySelector(".tg-answer-scroll");scroller.scrollTop=scroll;
+    const toolBar=app.querySelector(".terminal-toolbar"), info=document.createElement("span");
+    info.className="tg-scene-label";info.textContent="当前场景："+labels[active];toolBar.insertBefore(info,toolBar.querySelector(".logic-toggle"));
+    bind("[data-tg-question]",el=>{active=Number(el.dataset.tgQuestion);picks={};grade(false)});
+    bind("[data-tg-back]",()=>home());
+    bind("[data-tg-collapse]",()=>{r.collapsed=!r.collapsed;grade()});
+    bind("[data-tg-grading-mode]",()=>showToast("当前原型仅模拟按题批改"));
+    bind("[data-tg-analysis]",()=>{r.analysis=!r.analysis;grade()});
+    bind("[data-tg-page]",el=>{if(!el.disabled){picks[el.dataset.tgPage]=Number(el.dataset.tgIndex);grade()}});
+    bind("[data-tg-score]",el=>{r.parts[Number(el.dataset.tgPart)].score=Number(el.dataset.tgScore);grade()});
+    app.querySelectorAll("[data-tg-input]").forEach(el=>el.addEventListener("change",()=>{const v=el.value;r.parts[Number(el.dataset.tgInput)].score=v===""?null:Math.max(0,Math.min(4,Number(v)));grade()}));
+    bind("[data-tg-comment]",el=>openComment(Number(el.dataset.tgComment)));
+    bind("[data-tg-delete-note]",el=>{const p=r.parts[Number(el.dataset.tgPart)];p.notes=p.notes.filter(n=>n.id!==Number(el.dataset.tgDeleteNote));grade()});
+    bind("[data-tg-note-preview]",el=>{const note=r.parts[Number(el.dataset.tgPart)].notes.find(n=>n.id===Number(el.dataset.tgNotePreview));dialog(noteLabels[note.type],`<div class="tg-note-example">${icon(note.type==="course"?"course":"image")}<p>${escapeText(note.text)}</p><small>原型预览，不含实际资源</small></div>`)});
+    bind("[data-tg-audio]",()=>showToast("语音播放示意，未接入音频资源"));
+    bind("[data-tg-dialog-close]",()=>app.querySelector(".tg-dialog").close());
+    bind("[data-tg-tool]",el=>{const t=el.dataset.tgTool,img=findImage(el.dataset.tgImage);if(!img)return;if(t==="rotate"){img.rotation=(img.rotation+90)%360;grade()}else if(t==="trash"){img.marks=[];grade()}else if(t==="expand"){dialog("作答图片",`<div class="tg-full-image">${answerSvg(img)}</div>`)}else{pen=t;grade()}});
+    bind("[data-tg-finish]",()=>{if(!allDone){dialog("尚有小题未批改","<p>请完成三道大题的全部小题评分后再提交。</p>");return}completed=true;dialog("批改完成","<p>全部小题评分已完成（原型示意）。</p><button class='tg-primary' data-tg-finish-back>返回作业列表</button>");bind("[data-tg-finish-back]",()=>home())});
+    inkSetup();
+  }
+  function openComment(i){
+    const p=records[active].parts[i];let type="text";
+    const d=dialog("第"+(i+1)+"小题 · 批注",`<div class="tg-note-types">${[["text","文字"],["voice","语音"],["image","图片"],["course","微课"]].map(([t,l])=>`<button data-tg-note-type="${t}" class="${t==="text"?"active":""}">${icon(t)}${l}</button>`).join("")}</div><div class="tg-note-editor"></div><label class="tg-scope-label">发送给 <select data-tg-scope><option>当前学生</option><option>所有学生</option></select></label><div class="tg-note-actions"><button class="tg-outline" data-tg-cancel>取消</button><button class="tg-primary" data-tg-save-note>保存批注</button></div>`);
+    function editor(){
+      d.querySelector(".tg-note-editor").innerHTML=type==="text"?'<textarea data-tg-note-value placeholder="请输入批注内容" rows="4"></textarea>':`<div class="tg-note-example">${icon(type)}<span>${type==="voice"?"模拟录制一条语音":type==="image"?"模拟添加一张图片":"模拟选择一节微课"}</span><small>仅展示交互效果</small></div><input data-tg-note-value value="${type==="voice"?"语音批注（示意）":type==="image"?"图片批注（示意）":"受力分析与共点力平衡"}">`;
+    }
+    editor();d.querySelectorAll("[data-tg-note-type]").forEach(b=>b.addEventListener("click",()=>{type=b.dataset.tgNoteType;d.querySelectorAll("[data-tg-note-type]").forEach(x=>x.classList.toggle("active",x===b));editor()}));
+    d.querySelector("[data-tg-cancel]").addEventListener("click",()=>d.close());
+    d.querySelector("[data-tg-save-note]").addEventListener("click",()=>{const v=d.querySelector("[data-tg-note-value]").value.trim();if(!v){showToast("请输入批注内容");return}p.notes.push({id:++serial,type,text:v,scope:d.querySelector("[data-tg-scope]").value});d.close();grade()});
+  }
+  function inkSetup(){
+    app.querySelectorAll("[data-tg-ink]").forEach(svg=>{
+      const img=findImage(svg.dataset.tgInk);let current=null;
+      function point(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const matrix=svg.getScreenCTM();if(!matrix)return [0,0];const x=p.matrixTransform(matrix.inverse());return [Math.round(x.x),Math.round(x.y)]}
+      function redraw(){svg.lastElementChild.innerHTML=img.marks.map(m=>`<polyline points="${m.points.map(p=>p.join(",")).join(" ")}" stroke="${m.color}" stroke-width="${m.width}"/>`).join("")}
+      function erase(p){img.marks=img.marks.filter(m=>!m.points.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<18));redraw()}
+      svg.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();svg.setPointerCapture(e.pointerId);const p=point(e);if(pen==="eraser"){current={erase:true};erase(p)}else{current={points:[p,[p[0]+.1,p[1]+.1]],color:pen==="pencil"?"#ba554a":"#db3e36",width:pen==="pencil"?1.4:2.8};img.marks.push(current);redraw()}});
+      svg.addEventListener("pointermove",e=>{if(!current)return;const p=point(e);if(current.erase)erase(p);else{current.points.push(p);redraw()}});
+      ["pointerup","pointercancel","lostpointercapture"].forEach(n=>svg.addEventListener(n,()=>{current=null}));
+    });
+  }
+  return {render(){page==="grade"?grade(false):home()},home};
 })();
 
 navigate(currentPage);
