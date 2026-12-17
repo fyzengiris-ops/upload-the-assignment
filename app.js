@@ -519,6 +519,8 @@ const teacherPad = (function makeTeacher(){
   for(let i=0;i<3;i++)records[2].parts[i].images=[mk("s"+i+"-p","纸质答案",answerLines[i])];
   records[2].parts[1].images.push(mk("s1-h","手写答案",["（2）补充说明","摩擦力大小为 mg tanθ"]));
   records[0].parts[0].score=4;
+  records[0].parts[1].score=4;
+  records[0].parts[2].score=4;
   records[0].parts[0].notes=[{id:1,type:"text",text:"受力分析正确，解题过程完整。",scope:"当前学生"}];
   records[1].parts[1].score=3;
   records[1].parts[1].notes=[{id:2,type:"voice",text:"语音批注（示意）",scope:"当前学生"},{id:3,type:"text",text:"注意区分物块所受摩擦力与物块对台面的摩擦力。",scope:"当前学生"}];
