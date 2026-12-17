@@ -522,7 +522,9 @@ const teacherPad = (function makeTeacher(){
   records[0].parts[1].score=4;
   records[0].parts[2].score=4;
   records[0].parts[0].notes=[{id:1,type:"text",text:"受力分析正确，解题过程完整。",scope:"当前学生"}];
-  records[1].parts[1].score=3;
+  for (const record of records.slice(1)) {
+    for (const part of record.parts) part.score=4;
+  }
   records[1].parts[1].notes=[{id:2,type:"voice",text:"语音批注（示意）",scope:"当前学生"},{id:3,type:"text",text:"注意区分物块所受摩擦力与物块对台面的摩擦力。",scope:"当前学生"}];
   records[2].parts[0].notes=[{id:4,type:"course",text:"受力分析与共点力平衡",scope:"当前学生"}];
   let serial=4, active=0, tab="pending", pen="pen", picks={}, completed=false;
