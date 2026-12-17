@@ -65,6 +65,7 @@ function terminalToolbar() {
         <button class="terminal-option ${currentTerminal === "pad" ? "active" : ""}" type="button" data-terminal="pad">PAD学生端</button>
         <button class="terminal-option ${currentTerminal === "mobile" ? "active" : ""}" type="button" data-terminal="mobile">手机端</button>
         <button class="terminal-option ${currentTerminal === "teacher" ? "active" : ""}" type="button" data-terminal="teacher">PAD教师端</button>
+        <button class="terminal-option ${currentTerminal === "review" ? "active" : ""}" type="button" data-terminal="review">PAD教师端-作业讲评</button>
       </div>
       <button class="logic-toggle" type="button" data-open-logic>业务逻辑</button>
     </div>
@@ -72,6 +73,8 @@ function terminalToolbar() {
 }
 
 function logicSidebar() {
+  if(currentTerminal==="review") return `
+    <div class="logic-overlay" data-logic-overlay hidden></div><aside class="logic-sidebar" data-logic-sidebar aria-label="作业讲评影响范围" aria-hidden="true"><div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">关联业务</span><h2>作业讲评</h2></div><button class="logic-close" data-close-logic aria-label="关闭">×</button></div><div class="logic-sidebar-content"><h3>现有操作链路</h3><p>作业首页 → 更多操作 → 作业讲评 → 点击分值分布 → 答题详情 → 点击学生姓名 → 查看学生作答内容。</p><h3>本次调整影响</h3><p>讲评按小题查看学生作答时，需关注大题级答案和子题级独立答案的读取及展示规则。本入口用于展示受影响的现有业务链路，具体兼容规则待确认。</p><p>示例数据及学生作答图片为原型模拟，不连接真实服务。</p></div></aside>`;
   if(currentTerminal==="teacher") return `
     <div class="logic-overlay" data-logic-overlay hidden></div>
     <aside class="logic-sidebar" data-logic-sidebar aria-label="教师端批改业务规则" aria-hidden="true">
@@ -194,7 +197,7 @@ function renderPreview(content) {
   app.querySelectorAll("[data-terminal]").forEach((button) => {
     button.addEventListener("click", () => {
       const nextTerminal = button.dataset.terminal;
-      if(nextTerminal === "teacher" || currentTerminal === "teacher") currentPage = "home";
+      if(["teacher","review"].includes(nextTerminal) || ["teacher","review"].includes(currentTerminal)) currentPage = "home";
       currentTerminal = nextTerminal;
       renderCurrentPage();
     });
@@ -393,6 +396,7 @@ function showToast(message) {
 }
 
 function renderCurrentPage() {
+  if(currentTerminal === "review"){reviewPad.render();return;}
   if(currentTerminal === "teacher"){teacherPad.render();return;}
   if (currentPage === "answer") {
     if (currentTerminal === "pad") { padAnswer.render(); return; }
@@ -652,6 +656,79 @@ const teacherPad = (function makeTeacher(){
     });
   }
   return {render(){page==="grade"?grade(false):home()},home};
+})();
+
+const reviewPad = (function makeReview(){
+  let page="home", menu=1, homeTab="all", sub=0, sheet=0, folded=false, onlyMarked=false, marked=false, rightTab="answer", q=15, group=1;
+  const title="广东省阳江一中高二（上）大练习数学试卷（六）";
+  const buckets=["全错","(0-1]分","(1-2]分","(2-3]分","(3-4)分","全对"];
+  const frac=(a,b)=>`<span class="rv-frac"><span>${a}</span><span>${b}</span></span>`;
+  const stem=()=>`<div class="rv-formula">在① ${frac("b","a")} = ${frac("cos B + 1","√3 sin A")}，② 2b sin A = a tan B，③ (a − c) sin A + c sin(A + B)，补充在下面的横线上，并加以解答。</div><div class="rv-formula">已知 △ABC 的内角 A，B，C 所对的边分别是 a，b，c，满足____。</div>`;
+  function bind(sel,fn){app.querySelectorAll(sel).forEach(el=>el.addEventListener("click",()=>fn(el)))}
+  const stat=()=>`<div class="tg-status rv-status"><span>7:23 <small>▣</small></span><span>◉ ◇ ▰ ▴</span></div>`;
+  function exit(){currentTerminal="teacher";currentPage="home";renderCurrentPage()}
+  function home(){
+    page="home";sheet=0;
+    const rows=[{time:"11:52",badge:"",done:false,score:"--"},{time:"11:44",badge:"学生自批",done:true,score:"8.5"},{time:"10:58",badge:"AI批改",done:true,score:"0"}];
+    renderPreview(`<div class="prototype-shell tg-shell"><section class="tg-home rv-home" aria-label="作业讲评首页">
+      <header class="tg-green">${stat()}<div class="tg-home-nav"><button data-rv-exit>〈 返回</button><span>作业</span><span>口语中心</span></div></header>
+      <div class="tg-home-tabs"><button data-rv-home-tab="pending" class="${homeTab==="pending"?"active":""}">待批改(40)</button><button data-rv-home-tab="all" class="${homeTab==="all"?"active":""}">全部</button><button class="tg-filter" data-rv-filter>筛选 ▾</button></div>
+      <div class="tg-home-list">${rows.map((r,i)=>`<article class="tg-assignment"><div class="tg-assignment-head"><span class="tg-ended">已结束</span><strong>2026年12月16日数学作业</strong><div class="tg-assignment-meta">▤ 一年级(2)班　▣ 2026-12-16 ${r.time} ~ 2026-12-17 ${r.time}</div></div><div class="tg-assignment-body"><div class="tg-file"><span>试卷</span></div><div class="tg-assignment-info"><div class="tg-assignment-title">${title}${r.badge?`<small>${r.badge}</small>`:""}</div><div class="tg-stats">提交人数：<b>1/4</b>　${r.badge==="AI批改"?'AI批改人数：<b>1/1</b>　复批人数：<b>1/1</b>':`批改人数：<b>${r.done?"1":"0"}/1</b>`}　平均分：${r.score}</div></div><div class="rv-more-wrap"><button class="tg-outline" data-rv-more="${i}" aria-expanded="${menu===i}">更多操作 ▾</button>${menu===i?`<div class="rv-menu" role="menu">${["作业报告","抽批","作业讲评","公布答案","错题重做","代交作业","作废"].map(t=>`<button role="menuitem" ${t==="作业讲评"?"data-rv-enter":`data-rv-other="${t}"`}>${t}</button>`).join("")}</div>`:""}</div>${!r.done?'<button class="tg-primary" data-rv-grade>批改</button>':""}</div></article>`).join("")}</div>
+      <button class="tg-assign-button" data-rv-assign>布置作业</button>
+    </section></div>`);
+    bind("[data-rv-more]",el=>{const i=Number(el.dataset.rvMore);menu=menu===i?-1:i;home()});
+    bind("[data-rv-enter]",()=>{page="review";q=15;sub=0;sheet=0;rightTab="answer";folded=false;review()});
+    bind("[data-rv-home-tab]",el=>{homeTab=el.dataset.rvHomeTab;menu=-1;home()});
+    bind("[data-rv-exit]",exit);
+    bind("[data-rv-other]",el=>showToast(el.dataset.rvOther+"（非本次原型范围）"));
+    bind("[data-rv-filter]",()=>showToast("筛选入口（示意）"));
+    bind("[data-rv-grade]",()=>{currentTerminal="teacher";renderCurrentPage()});
+    bind("[data-rv-assign]",()=>showToast("布置作业入口（示意）"));
+  }
+  function chart(){
+    return `<div class="rv-chart"><div class="rv-chart-head"><span>正确率 <strong>${sub===0?25:100}%</strong></span><span class="rv-head-divider"></span><span>作答人数 <b>1人</b></span><button data-rv-fold>${folded?"展开 ⌄":"收起 ⌃"}</button></div>${folded?"":`<div class="rv-bars">${buckets.map((s,i)=>{const count=i===(sub===0?1:5)?1:0;return `<button class="rv-bar-row" data-rv-bar="${i}" aria-label="${s} ${count}人 占比${count*100}%"><strong>${s}</strong><span class="rv-bar-track"><i style="width:${count*100}%"></i></span><span class="rv-bar-count">${count}人&nbsp; 占比${count*100}%</span></button>`}).join("")}</div>`}</div>`;
+  }
+  function examplePicture(){
+    return `<div class="rv-example-picture" role="img" aria-label="学生上传的作答图片示意">
+      <div class="rv-pic-status"><span>5:29 ···</span><span>◉ ◇ 31%</span></div>
+      <div class="rv-pic-nav"><span>〈 返回</span><span>广东省阳江一中高二（... </span><span>···</span></div>
+      <div class="rv-pic-number">${Array.from({length:17},(_,i)=>`<span>${i+1}${i<16?'<small>已答</small>':""}</span>`).join("")}<b>用时 03:21</b></div>
+      <div class="rv-pic-main"><div><strong>材料题 <small>（共1题，总分10分，本题10分）</small></strong><p>新型冠状病毒感染的肺炎治疗过程中，需要某医药公司生产的某种药品，此药品的年固定成本为250万元，每生产 x 千件需另投入成本为 C(x)，</p><p class="rv-formula">C(x) = ${frac("1","3")}x² + 10x（万元），当年产量不小于80千件时，</p></div><div><strong>第1小题　<small>第2小题</small></strong><p>写出年利润 L(x)（万元）关于年产量 x（千件）的函数解析式；</p><div class="rv-pic-tools"><span>上传纸质答案</span><span>▰　♢　▤　☷</span></div><div class="rv-pic-paper"></div></div></div>
+    </div>`;
+  }
+  function details(){
+    const selected=sub===0?1:5;
+    if(sheet===1)return `<div class="rv-sheet rv-detail-sheet" role="dialog" aria-modal="true" aria-label="答题详情"><div class="rv-sheet-head"><strong>答题详情</strong><button data-rv-sheet-close aria-label="关闭答题详情">×</button></div><div class="rv-sheet-body">${buckets.map((s,i)=>`<section class="rv-detail-group"><div><strong>${s}</strong>　<b>${i===selected?1:0}人　${i===selected?100:0}%</b></div>${i===selected?`<button class="rv-student-name" data-rv-student>杨莉莉</button>`:"<p>暂无学生</p>"}</section>`).join("")}</div></div>`;
+    if(sheet===2)return `<div class="rv-sheet rv-student-sheet" role="dialog" aria-modal="true" aria-label="学生作答内容"><div class="rv-sheet-head"><strong>${buckets[group]} <small>1人 100%</small></strong><button data-rv-sheet-close aria-label="关闭学生作答内容">×</button></div><div class="rv-sheet-body"><span class="rv-student-chip">杨莉莉</span><div class="rv-student-meta"><span>问答题</span><span><b>${q}</b><small>/17题</small></span></div><div class="rv-answer-heading"><strong>作答内容</strong><span class="rv-red-score">✓ ${sub===0?1:4}</span></div><div class="rv-student-picture">${examplePicture()}</div></div></div>`;
+    return "";
+  }
+  function review(){
+    page="review";
+    const scroll=app.querySelector(".rv-right-scroll")?.scrollTop||0;
+    renderPreview(`<div class="prototype-shell tg-shell"><section class="rv-frame" aria-label="PAD教师端作业讲评">
+      <header class="tg-green">${stat()}<div class="rv-nav"><div><button data-rv-back aria-label="返回">〈</button><button data-rv-back aria-label="关闭">×</button></div><span>${title}</span><div class="rv-nav-right"><label>仅看讲解标记 <button class="rv-switch ${onlyMarked?"on":""}" data-rv-only role="switch" aria-checked="${onlyMarked}"><i></i></button></label><button data-rv-list aria-label="题目列表">▤</button></div></div></header>
+      <div class="rv-columns"><section class="rv-left"><div class="rv-question-head"><strong>第一大题</strong><small>（共17题，总分8.5分，该题8分）</small><button data-rv-list><b>${q}</b>/17题 ▾</button></div><div class="rv-question">${stem()}<div class="rv-subtabs" role="tablist">${[0,1].map(i=>`<button role="tab" aria-selected="${sub===i}" class="${sub===i?"active":""}" data-rv-sub="${i}">第${i+1}小题（4分）</button>`).join("")}</div><p>${sub===0?"求角 B；":"若 a + c = 2b，且 △ABC 外接圆的直径为2，求 △ABC 的面积。"}</p></div></section>
+      <section class="rv-right"><div class="rv-right-head"><div class="rv-right-tabs"><button class="${rightTab==="answer"?"active":""}" data-rv-right="answer">答案解析</button><button class="${rightTab==="correction"?"active":""}" data-rv-right="correction">订正情况</button></div><button class="rv-mark ${marked?"active":""}" data-rv-mark>⚑ ${marked?"已标记讲解":"标记讲解"}</button></div>
+      <div class="rv-right-scroll">${rightTab==="answer"?`${chart()}<div class="rv-answer-box"><strong>【答案】</strong><p class="rv-formula">${sub===0?`若选①： B = ${frac("π","3")}；若选②： B = ${frac("π","3")}；若选③： B = ${frac("π","3")}`:"△ABC 的面积为 √3 / 2（示例）"}</p></div><div class="rv-answer-box"><strong>【解析】</strong><p>${sub===0?"由正弦定理及三角恒等变换，结合三角形内角关系，可得 cos B = 1/2，故 B = π/3。":"结合已知边长关系及正弦定理求解。"}</p></div>`:'<div class="rv-answer-box"><strong>订正情况</strong><p>暂无订正记录（原型示意）</p></div>'}</div>
+      <button class="rv-comment" data-rv-comment>批注</button><footer class="rv-footer"><button data-rv-prev>上一题</button><button data-rv-next>下一题</button></footer></section></div>
+      ${sheet?`<div class="rv-overlay" data-rv-sheet-close></div>${details()}`:""}
+    </section></div>`);
+    if(app.querySelector(".rv-right-scroll"))app.querySelector(".rv-right-scroll").scrollTop=scroll;
+    bind("[data-rv-back]",()=>{menu=-1;home()});
+    bind("[data-rv-sub]",el=>{sub=Number(el.dataset.rvSub);folded=false;review()});
+    bind("[data-rv-right]",el=>{rightTab=el.dataset.rvRight;review()});
+    bind("[data-rv-fold]",()=>{folded=!folded;review()});
+    bind("[data-rv-bar]",el=>{group=Number(el.dataset.rvBar);sheet=1;review()});
+    bind("[data-rv-student]",()=>{group=sub===0?1:5;sheet=2;review()});
+    bind("[data-rv-sheet-close]",()=>{sheet=sheet===2?1:0;review()});
+    bind("[data-rv-mark]",()=>{marked=!marked;review()});
+    bind("[data-rv-only]",()=>{onlyMarked=!onlyMarked;review()});
+    bind("[data-rv-list]",()=>showToast("题目列表入口（原型示意）"));
+    bind("[data-rv-prev]",()=>{if(q>1){q--;sub=0;review()}});
+    bind("[data-rv-next]",()=>{if(q<17){q++;sub=0;review()}});
+    bind("[data-rv-comment]",()=>showToast("讲评批注入口（原型示意）"));
+  }
+  return {render(){page==="review"?review():home()}};
 })();
 
 navigate(currentPage);
