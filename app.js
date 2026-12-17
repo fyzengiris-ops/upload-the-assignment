@@ -402,7 +402,7 @@ function navigate(pageName) {
 
 const padAnswer = (function makePadAnswer(){
   let plan=1, mode="paper", sub=0, tool="pen", ruled=true, seq=0;
-  const photos=[], strokes=[[],[],[]];
+  const photos=[], strokes=[[],[],[]], subPhotos=[[],[],[]];
   const questions=["求轻绳OA、OB的拉力大小；","求物块乙对水平台面的摩擦力；","欲使物块乙在水平台面上不滑动，求物块乙的最小质量。"];
   const icons={
     upload:'<path d="M12 16V3m-5 5 5-5 5 5M4 13v8h16v-8"/>',
@@ -436,10 +436,15 @@ const padAnswer = (function makePadAnswer(){
     </section>`
   }
   function pathMarkup(s){return `<polyline points="${s.points.map(p=>p.join(",")).join(" ")}" stroke="${s.color}" stroke-width="${s.width}" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
+  function subPaperCards(){
+    const items=subPhotos[sub];
+    return items.length?`<div class="pa-photos pa-sub-photos" aria-label="当前小题的纸质答案">${items.map((id,i)=>`<div class="pa-photo"><button class="pa-photo-preview" data-pa-sub-preview="${id}" aria-label="查看当前小题第${i+1}张图片">${icon("photo")}<span>答案图片 ${i+1}</span></button><button class="pa-photo-remove" data-pa-sub-remove="${id}" aria-label="删除当前小题第${i+1}张图片">×</button></div>`).join("")}</div>`:"";
+  }
   function handCard(){return `<section class="pa-hand">
     <div class="pa-subtabs" role="tablist" aria-label="选择小题">${questions.map((q,i)=>`<button role="tab" aria-selected="${i===sub}" class="${i===sub?"is-active":""}" data-pa-sub="${i}">第${i+1}小题(4分)</button>`).join("")}</div>
     <div class="pa-hand-content"><div class="pa-subquestion">${questions[sub]}</div>
-    <div class="pa-tools" aria-label="手写工具">${[["pen","签字笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空当前小题"],["lines","切换横线"]].map(([name,label])=>`<button data-pa-tool="${name}" class="${tool===name?"is-active":""}" title="${label}" aria-label="${label}">${icon(name)}</button>`).join("")}</div>
+    <div class="pa-tools" aria-label="手写工具">${plan===3?`<button class="pa-sub-upload" data-pa-sub-upload>${subPhotos[sub].length?"继续上传答案":"上传纸质答案"}</button>`:""}${[["pen","签字笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空当前小题"],["lines","切换横线"]].map(([name,label])=>`<button data-pa-tool="${name}" class="${tool===name?"is-active":""}" title="${label}" aria-label="${label}">${icon(name)}</button>`).join("")}</div>
+    ${plan===3?subPaperCards():""}
     <div class="pa-sheet ${ruled?"pa-ruled":""}"><svg class="pa-drawing" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-label="手写作答区域">${strokes[sub].map(pathMarkup).join("")}</svg></div>
     </div></section>`}
   function showDialog(title,body){const dialog=app.querySelector(".pa-dialog");dialog.querySelector(".pa-dialog-title").textContent=title;dialog.querySelector(".pa-dialog-body").innerHTML=body;dialog.showModal()}
@@ -459,12 +464,12 @@ const padAnswer = (function makePadAnswer(){
       <div class="pa-main"><section class="pa-left"><div class="pa-question-head"><strong>第一大题</strong><span>（共1题，总分12分，该题12分）</span><button class="pa-ask" data-pa-ask>ⓘ 提问</button><span class="pa-counter"><b>1</b>/1题</span></div>
       <div class="pa-stem"><p>【2024秋·肇庆期末】如图所示，质量为m的物块甲通过三段轻绳相连，三段轻绳的结点为O，轻绳OB水平B端与水平台面上的物块乙相连，轻绳OA与竖直方向的夹角为θ，物块甲及物块乙均处于静止状态，物块乙与水平面之间的动摩擦因数为μ，重力加速度为g，设最大静摩擦力等于滑动摩擦力。</p>${diagram()}<ol>${questions.map(q=>`<li>${q}</li>`).join("")}</ol></div></section>
       <section class="pa-right"><div class="pa-right-scroll">
-        ${plan===1?paperCard()+handCard():`<div class="pa-modes" role="tablist" aria-label="选择作答方式"><button role="tab" aria-selected="${mode==="paper"}" data-pa-mode="paper" class="${mode==="paper"?"is-active":""}">纸质作答</button><button role="tab" aria-selected="${mode==="hand"}" data-pa-mode="hand" class="${mode==="hand"?"is-active":""}">手写作答</button></div>${mode==="paper"?paperCard():handCard()}`}
+        ${plan!==2?paperCard()+handCard():`<div class="pa-modes" role="tablist" aria-label="选择作答方式"><button role="tab" aria-selected="${mode==="paper"}" data-pa-mode="paper" class="${mode==="paper"?"is-active":""}">纸质作答</button><button role="tab" aria-selected="${mode==="hand"}" data-pa-mode="hand" class="${mode==="hand"?"is-active":""}">手写作答</button></div>${mode==="paper"?paperCard():handCard()}`}
       </div><footer class="pa-footer"><button class="pa-progress" data-pa-progress>${icon("list")}<span>答题情况</span></button><button class="pa-next" data-pa-next>下一题</button></footer></section></div>
       <dialog class="pa-dialog"><div class="pa-dialog-head"><strong class="pa-dialog-title"></strong><button data-pa-close aria-label="关闭">×</button></div><div class="pa-dialog-body"></div></dialog>
     </section></div>`);
     const toolbar=app.querySelector(".terminal-toolbar");
-    const control=document.createElement("div");control.className="pa-plan-control";control.setAttribute("aria-label","方案对比");control.innerHTML=`<span>答题方案</span><button data-pa-plan="1" class="${plan===1?"is-active":""}">方案1</button><button data-pa-plan="2" class="${plan===2?"is-active":""}">方案2</button>`;toolbar.insertBefore(control,toolbar.querySelector(".logic-toggle"));
+    const control=document.createElement("div");control.className="pa-plan-control";control.setAttribute("aria-label","方案对比");control.innerHTML=`<span>答题方案</span><button data-pa-plan="1" class="${plan===1?"is-active":""}">方案1</button><button data-pa-plan="2" class="${plan===2?"is-active":""}">方案2</button><button data-pa-plan="3" class="${plan===3?"is-active":""}">方案3</button>`;toolbar.insertBefore(control,toolbar.querySelector(".logic-toggle"));
     control.querySelectorAll("[data-pa-plan]").forEach(b=>b.addEventListener("click",()=>{plan=Number(b.dataset.paPlan);render()}));
     app.querySelector("[data-pa-back]").addEventListener("click",()=>navigate("home"));
     app.querySelector("[data-pa-ask]").addEventListener("click",()=>showToast("提问入口示意"));
@@ -473,9 +478,12 @@ const padAnswer = (function makePadAnswer(){
     app.querySelectorAll("[data-pa-upload]").forEach(b=>b.addEventListener("click",()=>{photos.push(++seq);render()}));
     app.querySelectorAll("[data-pa-remove]").forEach(b=>b.addEventListener("click",()=>{const i=photos.indexOf(Number(b.dataset.paRemove));if(i>=0)photos.splice(i,1);render()}));
     app.querySelectorAll("[data-pa-preview]").forEach(b=>b.addEventListener("click",()=>{const i=photos.indexOf(Number(b.dataset.paPreview));showDialog("答案图片 "+(i+1),`<div class="pa-mock-preview">${icon("photo")}<p>学生纸质作答图片（原型示意）</p></div>`)}));
+    app.querySelectorAll("[data-pa-sub-upload]").forEach(b=>b.addEventListener("click",()=>{subPhotos[sub].push(++seq);render()}));
+    app.querySelectorAll("[data-pa-sub-remove]").forEach(b=>b.addEventListener("click",()=>{const i=subPhotos[sub].indexOf(Number(b.dataset.paSubRemove));if(i>=0)subPhotos[sub].splice(i,1);render()}));
+    app.querySelectorAll("[data-pa-sub-preview]").forEach(b=>b.addEventListener("click",()=>{const i=subPhotos[sub].indexOf(Number(b.dataset.paSubPreview));showDialog("第"+(sub+1)+"小题 · 答案图片 "+(i+1),`<div class="pa-mock-preview">${icon("photo")}<p>当前小题纸质作答图片（原型示意）</p></div>`)}));
     app.querySelectorAll("[data-pa-tool]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.paTool;if(t==="trash")strokes[sub]=[];else if(t==="lines")ruled=!ruled;else tool=t;render()}));
-    app.querySelector("[data-pa-progress]").addEventListener("click",()=>showDialog("答题情况",`<p>纸质答案：${photos.length?"已上传 "+photos.length+" 张图片":"未上传"}</p>${questions.map((q,i)=>`<p>第${i+1}小题手写作答：${strokes[i].length?"已作答":"未作答"}</p>`).join("")}`));
-    app.querySelector("[data-pa-next]").addEventListener("click",()=>{if((plan===1||mode==="hand")&&sub<2){sub++;render()}else showToast("当前原型仅包含这一道大题")});
+    app.querySelector("[data-pa-progress]").addEventListener("click",()=>showDialog("答题情况",`<p>纸质答案：${photos.length?"已上传 "+photos.length+" 张图片":"未上传"}</p>${questions.map((q,i)=>`<p>第${i+1}小题手写作答：${strokes[i].length?"已作答":"未作答"}${plan===3?`；纸质答案：${subPhotos[i].length?"已上传 "+subPhotos[i].length+" 张图片":"未上传"}`:""}</p>`).join("")}`));
+    app.querySelector("[data-pa-next]").addEventListener("click",()=>{if((plan!==2||mode==="hand")&&sub<2){sub++;render()}else showToast("当前原型仅包含这一道大题")});
     app.querySelector("[data-pa-close]").addEventListener("click",()=>app.querySelector(".pa-dialog").close());
     drawSetup();
   }

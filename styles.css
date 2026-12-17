@@ -790,3 +790,8 @@ button {
 .pa-paper-compact .pa-photo-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18cqw;border:1px dashed #9dcbb0;color:#49b980;background:#fff;padding:0}
 .pa-paper-compact .pa-photo-add span{font-size:2cqw;line-height:1}
 .pa-paper-compact .pa-photo-add small{font-size:.9cqw;line-height:1.2}
+
+/* 方案3：恢复小题上传按钮，沿用方案1的大题纸质答案区。 */
+.pa-tools .pa-sub-upload{display:flex;align-items:center;justify-content:center;width:auto;min-width:9.6cqw;height:3.2cqw;margin-right:auto;padding:0 .6cqw;border:1px solid #64c492;border-radius:.35cqw;color:#49b980;background:#fff;white-space:nowrap;font-size:1.22cqw}
+.pa-sub-photos{flex:none;max-width:100%;padding:.1cqw 0}
+@media(max-width:750px){.pa-plan-control button{padding:7px 6px}}
