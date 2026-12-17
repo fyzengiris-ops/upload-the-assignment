@@ -64,7 +64,7 @@ function terminalToolbar() {
       <div class="terminal-switch" role="group" aria-label="选择查看终端">
         <button class="terminal-option ${currentTerminal === "pad" ? "active" : ""}" type="button" data-terminal="pad">PAD学生端</button>
         <button class="terminal-option ${currentTerminal === "mobile" ? "active" : ""}" type="button" data-terminal="mobile">手机端</button>
-        <button class="terminal-option ${currentTerminal === "teacher" ? "active" : ""}" type="button" data-terminal="teacher">PAD教师端</button>
+        <button class="terminal-option ${currentTerminal === "teacher" ? "active" : ""}" type="button" data-terminal="teacher">PAD教师端-批改</button>
         <button class="terminal-option ${currentTerminal === "review" ? "active" : ""}" type="button" data-terminal="review">PAD教师端-作业讲评</button>
       </div>
       <button class="logic-toggle" type="button" data-open-logic>业务逻辑</button>
