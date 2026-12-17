@@ -67,6 +67,7 @@ function terminalToolbar() {
         <button class="terminal-option ${currentTerminal === "teacher" ? "active" : ""}" type="button" data-terminal="teacher">PAD教师端-批改</button>
         <button class="terminal-option ${currentTerminal === "review" ? "active" : ""}" type="button" data-terminal="review">PAD教师端-作业讲评</button>
         <button class="terminal-option ${currentTerminal === "classReview" ? "active" : ""}" type="button" data-terminal="classReview">PAD教师端-课内作业讲评</button>
+        <button class="terminal-option ${currentTerminal === "pcReport" ? "active" : ""}" type="button" data-terminal="pcReport">PC教师端-作业报告</button>
       </div>
       <button class="logic-toggle" type="button" data-open-logic>业务逻辑</button>
     </div>
@@ -74,6 +75,7 @@ function terminalToolbar() {
 }
 
 function logicSidebar() {
+  if(currentTerminal==="pcReport") return `<div class="logic-overlay" data-logic-overlay hidden></div><aside class="logic-sidebar" data-logic-sidebar aria-label="PC作业报告影响范围" aria-hidden="true"><div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">关联业务</span><h2>PC教师端-作业报告</h2></div><button class="logic-close" data-close-logic aria-label="关闭">×</button></div><div class="logic-sidebar-content"><h3>现有业务</h3><p>个人维度作业报告 → 题目分析 → 选择大题及小题 → 查看作答内容。</p><h3>关联影响</h3><p>学生作答方式调整后，需关注小题详情中整道大题作答图片与小题独立作答图片的读取和展示。本次仅复原现有个人维度页面，兼容规则待确认。</p><p>截图中的统计、作答图片及学生信息为原型示例，未接入业务服务。</p></div></aside>`;
   if(currentTerminal==="classReview") return `<div class="logic-overlay" data-logic-overlay hidden></div><aside class="logic-sidebar" data-logic-sidebar aria-label="课内作业讲评影响范围" aria-hidden="true"><div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">关联业务</span><h2>课内作业讲评</h2></div><button class="logic-close" data-close-logic aria-label="关闭">×</button></div><div class="logic-sidebar-content"><h3>现有操作链路</h3><p>课内作业讲评 → 答题详情分值统计条 → 单项成绩详情 → 点击学生头像 → 学生答题记录。</p><h3>关联影响</h3><p>按小题查看学生答题记录时，需考虑大题级作答图片与小题级独立作答内容的展示。此处暂复原现有业务，具体兼容规则待确认。</p><p>统计、图片及课堂操作均为原型示例，不接入真实业务服务。</p></div></aside>`;
   if(currentTerminal==="review") return `
     <div class="logic-overlay" data-logic-overlay hidden></div><aside class="logic-sidebar" data-logic-sidebar aria-label="作业讲评影响范围" aria-hidden="true"><div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">关联业务</span><h2>作业讲评</h2></div><button class="logic-close" data-close-logic aria-label="关闭">×</button></div><div class="logic-sidebar-content"><h3>现有操作链路</h3><p>作业首页 → 更多操作 → 作业讲评 → 点击分值分布 → 答题详情 → 点击学生姓名 → 查看学生作答内容。</p><h3>本次调整影响</h3><p>讲评按小题查看学生作答时，需关注大题级答案和子题级独立答案的读取及展示规则。本入口用于展示受影响的现有业务链路，具体兼容规则待确认。</p><p>示例数据及学生作答图片为原型模拟，不连接真实服务。</p></div></aside>`;
@@ -199,7 +201,7 @@ function renderPreview(content) {
   app.querySelectorAll("[data-terminal]").forEach((button) => {
     button.addEventListener("click", () => {
       const nextTerminal = button.dataset.terminal;
-      if(["teacher","review","classReview"].includes(nextTerminal) || ["teacher","review","classReview"].includes(currentTerminal)) currentPage = "home";
+      if(["teacher","review","classReview","pcReport"].includes(nextTerminal) || ["teacher","review","classReview","pcReport"].includes(currentTerminal)) currentPage = "home";
       currentTerminal = nextTerminal;
       renderCurrentPage();
     });
@@ -398,6 +400,7 @@ function showToast(message) {
 }
 
 function renderCurrentPage() {
+  if(currentTerminal === "pcReport"){pcReport.render();return;}
   if(currentTerminal === "classReview"){classReviewPad.render();return;}
   if(currentTerminal === "review"){reviewPad.render();return;}
   if(currentTerminal === "teacher"){teacherPad.render();return;}
@@ -778,6 +781,47 @@ const classReviewPad = (function makeClassReview(){
     bind("[data-cr-close]",()=>{page="group";render()});
   }
   function render(){if(page==="group")group();else if(page==="record")record();else review()}
+  return {render};
+})();
+
+const pcReport = (function makePcReport(){
+  let sub=0, detail="stats", imageOpen=false, markedOnly=false;
+  const rates=[100,0,0,0,0,0,0,0,0,50,0,0,0,0,37.5,0,0];
+  const buckets=["全错","(0-1]分","(1-2]分","(2-3]分","(3-4)分","全对"];
+  const title="广东省阳江一中高二（上）大练习数学试卷（六）";
+  const frac=(a,b)=>`<span class="rv-frac"><span>${a}</span><span>${b}</span></span>`;
+  function bind(sel,fn){app.querySelectorAll(sel).forEach(el=>el.addEventListener("click",()=>fn(el)))}
+  function picture(){return `<svg class="pr-answer-pic" viewBox="0 0 480 300" role="img" aria-label="学生作答图片示意"><rect width="480" height="300" rx="5" fill="#f6f7f7"/><rect width="480" height="30" fill="#60ca91"/><g fill="#fff" font-size="9"><text x="10" y="18">〈 返回</text><text x="240" y="18" text-anchor="middle">广东省阳江一中高二（上）</text></g><rect x="5" y="36" width="230" height="257" rx="4" fill="white"/><rect x="240" y="36" width="235" height="257" rx="4" fill="white"/><g font-size="10" fill="#555"><text x="14" y="53" font-weight="bold">材料题</text><text x="14" y="74">新型冠状病毒感染的肺炎治疗过程中，</text><text x="14" y="88">需要某医药公司生产某种药品。</text><text x="14" y="105">年固定成本为250万元，每生产 x 千件</text><text x="14" y="119">需另投入成本为 C(x)。</text><text x="14" y="142">C(x) = ⅓x² + 10x</text><text x="250" y="53" font-weight="bold">第1小题　　第2小题</text><text x="250" y="76">写出年利润 L(x) 的函数解析式。</text></g><path d="M5 60H235M240 60H475" stroke="#eee"/><path d="M252 61h35" stroke="#60ca91" stroke-width="2"/><rect x="250" y="94" width="70" height="17" rx="2" fill="white" stroke="#60ca91"/><text x="285" y="106" text-anchor="middle" font-size="8" fill="#60ca91">上传纸质答案</text><rect x="250" y="121" width="215" height="160" fill="#fff" stroke="#eee"/>${Array.from({length:6},(_,i)=>`<path d="M258 ${140+i*24}H457" stroke="#eee"/>`).join("")}</svg>`}
+  function render(){
+    const scroll=window.scrollY;
+    renderPreview(`<div class="prototype-shell pr-shell"><section class="pr-frame" aria-label="PC教师端作业报告">
+      <header class="pr-header"><div><svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 5h15M7 12h15M7 19h15M2 5h2M2 12h2M2 19h2"/></svg> 作业报告</div></header>
+      <main class="pr-main">
+      <div class="pr-overview"><div><strong>${title}</strong><p>一年级(2)班&nbsp; | &nbsp;数学&nbsp; | &nbsp;布置时间：2026-12-16 11:44</p></div><div class="pr-dimension"><button data-pr-group>小组维度</button><button class="active">个人维度</button></div></div>
+      <div class="pr-columns"><aside class="pr-roster"><div class="pr-roster-title">一年级(2)班</div><div class="pr-names">${["李白","文祥云","杨莉莉","赵梓墨"].map((name,i)=>`<button ${i===2?'class="active"':'data-pr-other-student'}>${name}</button>`).join("")}</div><div class="pr-alphabet"><span>L</span><span>W</span><span class="active">Y</span><span>Z</span></div></aside>
+      <div class="pr-content"><section class="pr-card pr-score-card"><h2>成绩概况</h2><div class="pr-score-grid"><div><div class="pr-score-value">8.5 <span>不及格</span></div><div class="pr-score-label">得分</div><div class="pr-score-pill"><span>最高&nbsp; 8.5</span><span>平均&nbsp; 8.5</span></div></div><div><div class="pr-score-value">1'15"</div><div class="pr-score-label">作业用时</div><div class="pr-score-pill"><span>最短&nbsp; 1'15"</span><span>平均&nbsp; 1'15"</span></div></div></div></section>
+      <section class="pr-card pr-analysis-card"><div class="pr-analysis-head"><h2>题目分析 <button class="pr-help" data-pr-help aria-label="题目分析说明">?</button></h2><div class="pr-filters"><span class="pr-pen">✎</span> 老师已批注 <span>仅看讲解标记</span><button class="pr-switch ${markedOnly?"on":""}" data-pr-mark role="switch" aria-checked="${markedOnly}"><i></i></button></div></div>
+      <div class="pr-question-group"><strong>第一大题</strong> <small>（平均得分8.5）</small></div>
+      <div class="pr-grid">${rates.map((rate,i)=>{if(markedOnly&&i!==14)return "";const color=rate===100?"#a6e4c4":rate>0?"#ff8588":"#eee";return `<button class="pr-question-item ${i===14?"active":""}" ${i===14?'data-pr-selected':'data-pr-other-question'} aria-label="第${i+1}题 ${rate}%"><svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="32" fill="none" stroke="#eee" stroke-width="9"/>${rate?`<circle cx="38" cy="38" r="32" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${rate*2.0106193} 201.06193" transform="rotate(-90 38 38)"/>`:""}<text x="38" y="43" text-anchor="middle" fill="#444" font-size="15">${rate}%</text></svg><span>第${i+1}题</span></button>`}).join("")}</div>
+      <section class="pr-question-card"><h2>题目</h2><div class="pr-question-kind"><b>【解答题】</b> <span>分值:8分</span></div>
+      <div class="pr-stem rv-formula">在① ${frac("b","a")} = ${frac("cos B + 1","√3 sin A")}，② 2b sin A = a tan B，③ (a − c) sin A + c sin(A + B)，补充在下面的横线上，并加以解答。<div>已知 △ABC 的内角 A，B，C 所对的边分别是 a，b，c，满足____。</div></div>
+      <div class="pr-subtabs" role="tablist">${[0,1].map(i=>`<button data-pr-sub="${i}" role="tab" aria-selected="${i===sub}" class="${i===sub?"active":""}">第${i+1}小题</button>`).join("")}</div>
+      <div class="pr-sub-content"><div class="pr-sub-head"><div><b>【问答题】</b> <small>分值:4分</small></div><span class="pr-hand-score">✓ ${sub===0?1:2}</span></div><div class="pr-sub-stem rv-formula">${sub===0?"求角 B；":"求 △ABC 的面积。"}</div><strong class="pr-answer-label">作答内容:</strong><button class="pr-thumbnail" data-pr-image aria-label="查看作答图片">${picture()}</button>
+      <div class="pr-detail"><div class="pr-detail-tabs"><button data-pr-detail="stats" class="${detail==="stats"?"active":""}">答题情况</button><button data-pr-detail="analysis" class="${detail==="analysis"?"active":""}">答案解析</button></div><div class="pr-detail-body">${detail==="stats"?buckets.map((g,i)=>`<div>${g}： <span class="${i===(sub===0?1:2)?"green":""}">${i===(sub===0?1:2)?"1人 占比100%":"0人 占比0%"}</span></div>`).join(""):`<div><b>【答案】</b> ${sub===0?`B = ${frac("π","3")}`:"面积为 √3 / 2（示意）"}</div><p>【解析】结合正弦定理和三角恒等关系求解。</p>`}</div></div></div></section>
+      </section></div></div></main>
+      ${imageOpen?`<div class="pr-modal" role="dialog" aria-label="作答图片预览"><button data-pr-image-close aria-label="关闭图片">×</button><div>${picture()}</div></div>`:""}
+      </section></div>`);
+    window.scrollTo(0,scroll);
+    bind("[data-pr-sub]",el=>{sub=Number(el.dataset.prSub);detail="stats";render()});
+    bind("[data-pr-detail]",el=>{detail=el.dataset.prDetail;render()});
+    bind("[data-pr-image]",()=>{imageOpen=true;render()});
+    bind("[data-pr-image-close]",()=>{imageOpen=false;render()});
+    bind("[data-pr-mark]",()=>{markedOnly=!markedOnly;render()});
+    bind("[data-pr-group]",()=>showToast("本次复原个人维度页面"));
+    bind("[data-pr-other-student]",()=>showToast("本次仅模拟杨莉莉的作业报告"));
+    bind("[data-pr-other-question]",()=>showToast("本次仅复原第15题的作答详情"));
+    bind("[data-pr-help]",()=>showToast("题目圆环展示对应题目的得分率"));
+  }
   return {render};
 })();
 
