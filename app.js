@@ -431,9 +431,8 @@ const padAnswer = (function makePadAnswer(){
       </section>`
     }
 
-    return `<section class="pa-paper ${wide?"pa-paper-wide":"pa-paper-compact"}" aria-label="本大题纸质答案">
-      ${wide?`<div class="pa-paper-wide-head"><strong>纸质答案</strong><p>本题各小题的纸质答案统一上传</p></div>`:`<div class="pa-paper-head"><div><span class="pa-level">大题级作答区</span><strong>纸质答案</strong><p>本题各小题的纸质答案统一上传</p></div><button class="pa-upload" data-pa-upload>${icon("upload")}${photos.length?"继续上传答案":"上传纸质答案"}</button></div>`}
-      ${photos.length?`<div class="pa-photo-count">已上传 ${photos.length} 张图片</div><div class="pa-photos">${photos.map((id,i)=>`<div class="pa-photo"><button class="pa-photo-preview" data-pa-preview="${id}" aria-label="查看第${i+1}张图片">${icon("photo")}<span>答案图片 ${i+1}</span></button><button class="pa-photo-remove" data-pa-remove="${id}" aria-label="删除第${i+1}张图片">×</button></div>`).join("")}</div>${wide?`<button class="pa-upload pa-upload-more" data-pa-upload>${icon("upload")}继续上传答案</button>`:""}`:wide?`<div class="pa-paper-empty"><div class="pa-empty-icon">${icon("photo")}</div><button class="pa-upload" data-pa-upload>${icon("upload")}上传纸质答案</button><span>支持一次上传整道大题的作答图片</span></div>`:""}
+    return `<section class="pa-paper pa-paper-wide" aria-label="本大题纸质答案">
+      ${photos.length?`<div class="pa-photo-count">已上传 ${photos.length} 张图片</div><div class="pa-photos">${photos.map((id,i)=>`<div class="pa-photo"><button class="pa-photo-preview" data-pa-preview="${id}" aria-label="查看第${i+1}张图片">${icon("photo")}<span>答案图片 ${i+1}</span></button><button class="pa-photo-remove" data-pa-remove="${id}" aria-label="删除第${i+1}张图片">×</button></div>`).join("")}</div><div><button class="pa-upload pa-upload-more" data-pa-upload>${icon("upload")}继续上传答案</button><p>上传整道大题的答案</p></div>`:`<div class="pa-paper-empty"><div class="pa-empty-icon">${icon("photo")}</div><button class="pa-upload" data-pa-upload>${icon("upload")}上传纸质答案</button><span>上传整道大题的答案</span></div>`}
     </section>`
   }
   function pathMarkup(s){return `<polyline points="${s.points.map(p=>p.join(",")).join(" ")}" stroke="${s.color}" stroke-width="${s.width}" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
