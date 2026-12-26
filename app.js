@@ -14,7 +14,7 @@ function terminalToolbar() {
         <button class="terminal-option ${currentTerminal === "classReview" ? "active" : ""}" type="button" data-terminal="classReview">PAD教师端-课内作业讲评</button>
         <button class="terminal-option ${currentTerminal === "pcReport" ? "active" : ""}" type="button" data-terminal="pcReport">PC教师端-作业报告</button>
       </div>
-      <button class="logic-toggle" type="button" data-open-logic>业务逻辑</button>
+      <button class="logic-toggle" type="button" data-open-logic>${currentTerminal === "pad" ? "需求背景" : "业务逻辑"}</button>
     </div>
   `;
 }
@@ -33,7 +33,7 @@ function logicSidebar() {
   return `
     <div class="logic-overlay" data-logic-overlay hidden></div>
     <aside class="logic-sidebar" data-logic-sidebar aria-label="学生端答题业务逻辑" aria-hidden="true">
-      <div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">本次交互调整 · 增量需求</span><h2>学生端答题</h2></div><button class="logic-close" data-close-logic aria-label="关闭业务逻辑">×</button></div>
+      <div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">本次交互调整 · 增量需求</span><h2>学生端答题</h2></div><button class="logic-close" data-close-logic aria-label="关闭需求背景">×</button></div>
       <div class="logic-sidebar-content pa-logic"><h3>需求背景</h3><p>学生在纸上连续完成多个小题时，原有按小题分别上传的方式操作较为繁琐。本次在带子题的大题中新增大题级纸质答案上传区域，支持一次上传包含多个子题作答内容的图片。原有子题独立上传及手写作答能力保持不变。</p></div>
     </aside>`;
 }
