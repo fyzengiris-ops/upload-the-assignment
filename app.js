@@ -14,27 +14,24 @@ function terminalToolbar() {
         <button class="terminal-option ${currentTerminal === "classReview" ? "active" : ""}" type="button" data-terminal="classReview">PAD教师端-课内作业讲评</button>
         <button class="terminal-option ${currentTerminal === "pcReport" ? "active" : ""}" type="button" data-terminal="pcReport">PC教师端-作业报告</button>
       </div>
-      <button class="logic-toggle" type="button" data-open-logic>${["pad","teacher"].includes(currentTerminal) ? "需求背景" : "业务逻辑"}</button>
+      <button class="logic-toggle" type="button" data-open-logic>需求背景</button>
     </div>
   `;
 }
 
 function logicSidebar() {
-  if(currentTerminal==="pcReport") return `<div class="logic-overlay" data-logic-overlay hidden></div><aside class="logic-sidebar" data-logic-sidebar aria-label="PC作业报告影响范围" aria-hidden="true"><div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">关联业务</span><h2>PC教师端-作业报告</h2></div><button class="logic-close" data-close-logic aria-label="关闭">×</button></div><div class="logic-sidebar-content"><h3>现有业务</h3><p>个人维度作业报告 → 题目分析 → 选择大题及小题 → 查看作答内容。</p><h3>关联影响</h3><p>学生作答方式调整后，需关注小题详情中整道大题作答图片与小题独立作答图片的读取和展示。本次仅复原现有个人维度页面，兼容规则待确认。</p><p>截图中的统计、作答图片及学生信息为原型示例，未接入业务服务。</p></div></aside>`;
-  if(currentTerminal==="classReview") return `<div class="logic-overlay" data-logic-overlay hidden></div><aside class="logic-sidebar" data-logic-sidebar aria-label="课内作业讲评影响范围" aria-hidden="true"><div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">关联业务</span><h2>课内作业讲评</h2></div><button class="logic-close" data-close-logic aria-label="关闭">×</button></div><div class="logic-sidebar-content"><h3>现有操作链路</h3><p>课内作业讲评 → 答题详情分值统计条 → 单项成绩详情 → 点击学生头像 → 学生答题记录。</p><h3>关联影响</h3><p>按小题查看学生答题记录时，需考虑大题级作答图片与小题级独立作答内容的展示。此处暂复原现有业务，具体兼容规则待确认。</p><p>统计、图片及课堂操作均为原型示例，不接入真实业务服务。</p></div></aside>`;
-  if(currentTerminal==="review") return `
-    <div class="logic-overlay" data-logic-overlay hidden></div><aside class="logic-sidebar" data-logic-sidebar aria-label="作业讲评影响范围" aria-hidden="true"><div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">关联业务</span><h2>作业讲评</h2></div><button class="logic-close" data-close-logic aria-label="关闭">×</button></div><div class="logic-sidebar-content"><h3>现有操作链路</h3><p>作业首页 → 更多操作 → 作业讲评 → 点击分值分布 → 答题详情 → 点击学生姓名 → 查看学生作答内容。</p><h3>本次调整影响</h3><p>讲评按小题查看学生作答时，需关注大题级答案和子题级独立答案的读取及展示规则。本入口用于展示受影响的现有业务链路，具体兼容规则待确认。</p><p>示例数据及学生作答图片为原型模拟，不连接真实服务。</p></div></aside>`;
-  if(currentTerminal==="teacher") return `
-    <div class="logic-overlay" data-logic-overlay hidden></div>
-    <aside class="logic-sidebar" data-logic-sidebar aria-label="教师端批改需求背景" aria-hidden="true">
-      <div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">本次交互调整 · 增量需求</span><h2>PAD教师端-批改</h2></div><button class="logic-close" data-close-logic aria-label="关闭需求背景">×</button></div>
-      <div class="logic-sidebar-content"><h3>需求背景</h3><p>学生端新增整道大题纸质答案上传能力后，学生可能仅上传大题答案，也可能同时提交大题答案及子题独立作答内容。原有按子题展示作答图片的方式无法直接承载新增的大题级图片。</p><p>本次调整教师端批改页面的作答内容展示结构，统一展示大题级作答图片，并按需展示各子题的独立作答内容；保留原有子题级评分及批注能力，减少重复查看图片以及查看作答与填写分数之间的操作距离。</p></div>
-    </aside>`;
   return `
     <div class="logic-overlay" data-logic-overlay hidden></div>
-    <aside class="logic-sidebar" data-logic-sidebar aria-label="学生端答题业务逻辑" aria-hidden="true">
-      <div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">本次交互调整 · 增量需求</span><h2>学生端答题</h2></div><button class="logic-close" data-close-logic aria-label="关闭需求背景">×</button></div>
-      <div class="logic-sidebar-content pa-logic"><h3>需求背景</h3><p>学生在纸上连续完成多个小题时，原有按小题分别上传的方式操作较为繁琐。本次在带子题的大题中新增大题级纸质答案上传区域，支持一次上传包含多个子题作答内容的图片。原有子题独立上传及手写作答能力保持不变。</p></div>
+    <aside class="logic-sidebar" data-logic-sidebar aria-label="需求背景" aria-hidden="true">
+      <div class="logic-sidebar-header"><h2>需求背景</h2><button class="logic-close" data-close-logic aria-label="关闭需求背景">×</button></div>
+      <div class="logic-sidebar-content">
+        <h3>学生端答题</h3>
+        <p>学生在纸上连续完成多个子题后，需逐个上传答案，操作繁琐。本次新增整道大题统一上传能力，保留子题独立上传及手写作答。</p>
+        <h3>教师端批改</h3>
+        <p>适配大题级作答图片，统一展示整题答案，按需展示子题独立作答内容，保留子题评分及批注能力。</p>
+        <h3>关联业务</h3>
+        <p>作业讲评、课内作业讲评及PC作业报告涉及作答内容的读取与展示，需同步评估兼容方案。</p>
+      </div>
     </aside>`;
 }
 
