@@ -555,6 +555,7 @@ const teacherPad = (function makeTeacher(){
 
 const reviewPad = (function makeReview(){
   let page="home", menu=1, homeTab="all", sub=0, sheet=0, folded=false, onlyMarked=false, marked=false, rightTab="answer", q=15, group=1;
+  const annotationRules={"01":{"title":"学生作答内容展示规则","body":"<h4>适用范围</h4><p>支持大题级纸质答案上传的带子题大题。教师仍按子题维度查看学生作答内容。</p><h4>展示规则</h4><ul><li><b>学生仅大题提交作答：</b>从该大题下任一子题进入查看，均展示学生提交的全部大题级作答图片，按学生上传图片的顺序展示。</li><li><b>学生大题子题混合作答：</b>先展示该大题的全部大题级作答图片（按上传顺序），再展示当前所查看子题独立提交的纸质答案图片或手写作答内容。若当前子题无独立作答内容，则仅展示大题级图片；不展示其他子题的独立作答内容。</li><li><b>学生仅子题作答：</b>沿用原有子题作答内容的读取及展示规则，不做调整。</li></ul><h4>保留规则</h4><p>子题独立图片及手写内容的展示方式、当前子题得分及其他讲评业务逻辑保持不变。</p>"}};
   const title="广东省阳江一中高二（上）大练习数学试卷（六）";
   const buckets=["全错","(0-1]分","(1-2]分","(2-3]分","(3-4)分","全对"];
   const frac=(a,b)=>`<span class="rv-frac"><span>${a}</span><span>${b}</span></span>`;
@@ -594,8 +595,56 @@ const reviewPad = (function makeReview(){
   function details(){
     const selected=sub===0?1:5;
     if(sheet===1)return `<div class="rv-sheet rv-detail-sheet" role="dialog" aria-modal="true" aria-label="答题详情"><div class="rv-sheet-head"><strong>答题详情</strong><button data-rv-sheet-close aria-label="关闭答题详情">×</button></div><div class="rv-sheet-body">${buckets.map((s,i)=>`<section class="rv-detail-group"><div><strong>${s}</strong>　<b>${i===selected?1:0}人　${i===selected?100:0}%</b></div>${i===selected?`<button class="rv-student-name" data-rv-student>杨莉莉</button>`:"<p>暂无学生</p>"}</section>`).join("")}</div></div>`;
-    if(sheet===2)return `<div class="rv-sheet rv-student-sheet" role="dialog" aria-modal="true" aria-label="学生作答内容"><div class="rv-sheet-head"><strong>${buckets[group]} <small>1人 100%</small></strong><button data-rv-sheet-close aria-label="关闭学生作答内容">×</button></div><div class="rv-sheet-body"><span class="rv-student-chip">杨莉莉</span><div class="rv-student-meta"><span>问答题</span><span><b>${q}</b><small>/17题</small></span></div><div class="rv-answer-heading"><strong>作答内容</strong><span class="rv-red-score">✓ ${sub===0?1:4}</span></div><div class="rv-student-picture">${examplePicture()}</div></div></div>`;
+    if(sheet===2)return `<div class="rv-sheet rv-student-sheet" role="dialog" aria-modal="true" aria-label="学生作答内容"><div class="rv-sheet-head"><strong>${buckets[group]} <small>1人 100%</small></strong><button data-rv-sheet-close aria-label="关闭学生作答内容">×</button></div><div class="rv-sheet-body"><span class="rv-student-chip">杨莉莉</span><div class="rv-student-meta"><span>问答题</span><span><b>${q}</b><small>/17题</small></span></div><div class="rv-answer-heading"><div class="rv-answer-title"><strong>作答内容</strong><button type="button" class="rv-annotation" data-rv-annotation="01" aria-label="01 学生作答内容展示规则" aria-expanded="false">01</button></div><span class="rv-red-score">✓ ${sub===0?1:4}</span></div><div class="rv-student-picture">${examplePicture()}</div></div></div>`;
     return "";
+  }
+  function bindAnnotations(){
+    const bubble=app.querySelector(".rv-annotation-popover"), buttons=Array.from(app.querySelectorAll("[data-rv-annotation]"));
+    if(!bubble)return;
+    let active=null,pinned=false,hideTimer=null;
+    function cancelHide(){if(hideTimer!==null){clearTimeout(hideTimer);hideTimer=null}}
+    function hide(){
+      cancelHide();if(active){active.setAttribute("aria-expanded","false");active.removeAttribute("aria-describedby")}
+      active=null;pinned=false;bubble.hidden=true;
+    }
+    function place(){
+      if(!active||bubble.hidden)return;
+      const anchor=active.getBoundingClientRect(), viewW=document.documentElement.clientWidth,viewH=document.documentElement.clientHeight;
+      const w=bubble.offsetWidth,h=bubble.offsetHeight, gap=9, inset=12;
+      let left=anchor.left-w-gap;
+      if(left<inset)left=anchor.right+gap;
+      left=Math.max(inset,Math.min(left,viewW-w-inset));
+      const top=Math.max(68,Math.min(anchor.top+(anchor.height-h)/2,viewH-h-inset));
+      bubble.style.left=left+"px";bubble.style.top=top+"px";
+    }
+    function open(btn){
+      cancelHide();
+      if(active!==btn){
+        if(active){active.setAttribute("aria-expanded","false");active.removeAttribute("aria-describedby")}
+        active=btn;pinned=false;
+        const id=btn.dataset.rvAnnotation,rule=annotationRules[id];
+        bubble.innerHTML=`<div class="pa-annotation-title"><span>${id}</span><strong>${rule.title}</strong></div><div class="pa-annotation-body">${rule.body}</div>`;
+        bubble.scrollTop=0;
+      }
+      btn.setAttribute("aria-expanded","true");btn.setAttribute("aria-describedby","rv-annotation-popover");
+      bubble.hidden=false;place();
+    }
+    function scheduleHide(){cancelHide();if(!pinned)hideTimer=setTimeout(()=>{if(bubble.isConnected)hide()},260)}
+    buttons.forEach(btn=>{
+      btn.addEventListener("mouseenter",()=>open(btn));
+      btn.addEventListener("mouseleave",scheduleHide);
+      btn.addEventListener("focus",()=>open(btn));
+      btn.addEventListener("blur",scheduleHide);
+      btn.addEventListener("click",e=>{e.stopPropagation();if(active===btn&&pinned){hide();return}open(btn);pinned=true});
+      btn.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();hide()}});
+    });
+    bubble.addEventListener("mouseenter",cancelHide);
+    bubble.addEventListener("mouseleave",scheduleHide);
+    bubble.addEventListener("wheel",e=>e.stopPropagation(),{passive:true});
+    const shell=app.querySelector(".tg-shell");
+    shell.addEventListener("pointerdown",e=>{if(active&&!e.target.closest(".rv-annotation,.rv-annotation-popover"))hide()});
+    app.querySelector(".rv-student-sheet .rv-sheet-body")?.addEventListener("scroll",()=>{if(active)hide()},{passive:true});
+    app.querySelector("[data-open-logic]")?.addEventListener("click",hide);
   }
   function review(){
     page="review";
@@ -607,7 +656,7 @@ const reviewPad = (function makeReview(){
       <div class="rv-right-scroll">${rightTab==="answer"?`${chart()}<div class="rv-answer-box"><strong>【答案】</strong><p class="rv-formula">${sub===0?`若选①： B = ${frac("π","3")}；若选②： B = ${frac("π","3")}；若选③： B = ${frac("π","3")}`:"△ABC 的面积为 √3 / 2（示例）"}</p></div><div class="rv-answer-box"><strong>【解析】</strong><p>${sub===0?"由正弦定理及三角恒等变换，结合三角形内角关系，可得 cos B = 1/2，故 B = π/3。":"结合已知边长关系及正弦定理求解。"}</p></div>`:'<div class="rv-answer-box"><strong>订正情况</strong><p>暂无订正记录（原型示意）</p></div>'}</div>
       <button class="rv-comment" data-rv-comment>批注</button><footer class="rv-footer"><button data-rv-prev>上一题</button><button data-rv-next>下一题</button></footer></section></div>
       ${sheet?`<div class="rv-overlay" data-rv-sheet-close></div>${details()}`:""}
-    </section></div>`);
+    </section>${sheet===2?'<div class="pa-annotation-popover rv-annotation-popover" id="rv-annotation-popover" role="tooltip" hidden></div>':""}</div>`);
     if(app.querySelector(".rv-right-scroll"))app.querySelector(".rv-right-scroll").scrollTop=scroll;
     bind("[data-rv-back]",()=>{menu=-1;home()});
     bind("[data-rv-sub]",el=>{sub=Number(el.dataset.rvSub);folded=false;review()});
@@ -622,6 +671,7 @@ const reviewPad = (function makeReview(){
     bind("[data-rv-prev]",()=>{if(q>1){q--;sub=0;review()}});
     bind("[data-rv-next]",()=>{if(q<17){q++;sub=0;review()}});
     bind("[data-rv-comment]",()=>showToast("讲评批注入口（原型示意）"));
+    if(sheet===2)bindAnnotations();
   }
   return {render(){page==="review"?review():home()}};
 })();

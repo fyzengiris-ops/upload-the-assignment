@@ -867,3 +867,10 @@ button {
 .tg-grade .tg-ann-note{right:-1.8cqw;top:-2.25cqw}
 .tg-grade .tg-whole-group .tg-image-heading .tg-section-name{padding-right:4cqw}
 .tg-grade .tg-ann-scenes{background:#ef9b30;color:#fff;border:2px solid #fff}
+
+
+/* 作业讲评：学生作答内容规则评审角标。 */
+.rv-answer-title{display:flex;align-items:center;gap:.55cqw}
+.rv-frame .rv-annotation{display:grid;place-items:center;flex:none;width:clamp(19px,2.05cqw,26px);height:clamp(19px,2.05cqw,26px);box-sizing:border-box;padding:0;margin:0;border:2px solid #fff;border-radius:50%;background:#ef9b30;color:#fff;font:700 clamp(10px,1.15cqw,13px)/1 Arial,"Microsoft YaHei",sans-serif;box-shadow:0 1px 4px #9c652328;cursor:help}
+.rv-frame .rv-annotation:hover,.rv-frame .rv-annotation[aria-expanded="true"]{background:#d97c14;box-shadow:0 0 0 2px #f4c487}
+.rv-frame .rv-annotation:focus-visible{outline:2px solid #d97c14;outline-offset:2px}
