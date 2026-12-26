@@ -34,34 +34,7 @@ function logicSidebar() {
     <div class="logic-overlay" data-logic-overlay hidden></div>
     <aside class="logic-sidebar" data-logic-sidebar aria-label="学生端答题业务逻辑" aria-hidden="true">
       <div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">本次交互调整 · 增量需求</span><h2>学生端答题</h2></div><button class="logic-close" data-close-logic aria-label="关闭业务逻辑">×</button></div>
-      <div class="logic-sidebar-content pa-logic">
-        <h3>一、需求背景与改动范围</h3>
-        <p>学生在纸上连续完成多个小题时，原有按小题分别上传的方式操作较为繁琐。本次在带子题的大题中新增大题级纸质答案上传区域，支持一次上传包含多个子题作答内容的图片。原有子题独立上传及手写作答能力保持不变。</p>
-        <h3>01｜纸质答案模块</h3>
-        <h4>显示规则</h4>
-        <ul><li>当前大题包含至少两个支持上传纸质答案的主观题子题时，显示本模块；不满足条件时，沿用原有作答页面。</li><li>模块位于作答区域顶部、子题 Tab 上方，展示「纸质答案」及辅助文案「上传整道大题的答案」。</li><li>切换当前大题下的子题时，模块及已上传图片保持不变。</li></ul>
-        <h4>不支持上传图片的题型</h4>
-        <p>单选题、多选题、判断题、不定项选择题、填空题、断句题、口语题、手写题、完形填空、阅读理解、听力题、短文填空、任务型阅读、选词填空、单词拼写、句型转换、篇章语填、完成句子、补全对话、短文选词、多句选词、单句选词、单词/短语翻译、用所给单词正确形式填空、连词成句、短文7选5（短文X选Y）、阅读填表、阅读匹配、阅读回答问题、多任务型阅读、情景运用题、阅读选择、阅读判断、语法选择。</p>
-        <h3>02｜上传答案及图片展示</h3>
-        <h4>显示规则</h4>
-        <ul><li>当前大题无图片时，展示【上传答案】按钮；存在已上传图片时，展示图片缩略图及【继续上传】控件。</li></ul>
-        <h4>操作及限制规则</h4>
-        <ul><li>点击【上传答案】，复用现有子题纸质答案上传交互。</li><li>上传成功后，图片归属于当前大题，不绑定具体子题；按上传成功的先后顺序排列。</li><li>大题级上传区域允许上传的最大图片数量与原有单个子题的最大图片数量一致；图片格式、大小限制及上传异常处理均复用现有子题上传图片的处理能力。</li><li>点击缩略图查看图片，复用原有图片预览能力。</li></ul>
-        <h3>03｜继续上传</h3>
-        <ul><li>存在已上传图片时，【继续上传】显示在图片列表末尾；点击后追加图片，不覆盖已有图片。</li><li>图片超出一行可展示范围时，图片列表横向滚动；每次上传成功后，定位至最新上传的图片，并保证【继续上传】控件始终可见。</li><li>达到最大图片数量时，沿用现有子题上传上限的处理规则。</li></ul>
-        <h3>04｜删除答案图片</h3>
-        <ul><li>点击图片右上角删除按钮，直接删除当前大题下的对应图片，不新增二次确认弹窗；删除异常处理复用现有子题图片删除规则。</li><li>删除图片不影响其他大题的图片以及各子题的独立作答内容。</li><li>删除全部大题级图片后，恢复【上传答案】的初始状态，并按原有子题作答校验规则重新判断当前大题的作答状态。</li></ul>
-        <h3>05｜子题 Tab 切换</h3>
-        <ul><li>沿用现有子题切换交互；仅切换当前子题的题干、独立上传图片及手写作答内容。</li><li>大题级作答图片不随子题切换而改变。</li></ul>
-        <h3>06｜子题独立作答</h3>
-        <ul><li>原有子题独立上传纸质答案、手写作答及相关图片管理功能保持不变。</li><li>大题级纸质答案与子题级作答可同时存在，互不覆盖、互不清除；上传大题级图片后，仍可继续进行子题独立作答。</li></ul>
-        <h3>07｜答题状态及提交校验</h3>
-        <p class="logic-emphasis"><strong>有大题级作答图片：整道大题判定为已作答；无大题级作答图片：复用原有校验规则。</strong></p>
-        <ul><li>大题级纸质答案上传区域存在至少一张有效图片时，当前整道大题即判定为【已作答】，无需再校验各子题是否存在独立作答内容。</li><li>大题级区域不存在图片（含删除最后一张图片）时，整道大题的作答状态及提交校验复用原有基于子题作答内容的规则。</li><li>左下角【答题情况】中的当前大题题号状态，按照上述规则判断并实时更新。</li><li>最终提交整份作业时，未答题目判断及提示同步采用上述规则；有大题级作答图片的题目不再因子题无独立作答而计入未作答题目。</li><li>不具备大题级作答区域的题目，所有原有判断及校验规则保持不变。</li></ul>
-        <h3>08｜数据归属及图片恢复</h3>
-        <ul><li>大题级图片归属于当前大题；原有子题级纸质图片和手写作答仍分别归属于对应子题。各类作答独立保存，不自动拆分、复制或覆盖。</li><li>大题级图片的保存与恢复机制保持与现有子题图片一致：若原有子题图片支持恢复，则大题图片复用相同机制；若原有子题图片不支持恢复，则本次不新增恢复机制。</li></ul>
-        <p class="pa-logic-footnote">原型说明：图片上传为示意操作；具体上传上限、格式、大小、异常及恢复规则以现有子题功能为准。原型只模拟一题，不代表实际整份作业的提交服务。</p>
-      </div>
+      <div class="logic-sidebar-content pa-logic"><h3>需求背景</h3><p>学生在纸上连续完成多个小题时，原有按小题分别上传的方式操作较为繁琐。本次在带子题的大题中新增大题级纸质答案上传区域，支持一次上传包含多个子题作答内容的图片。原有子题独立上传及手写作答能力保持不变。</p></div>
     </aside>`;
 }
 
@@ -138,6 +111,41 @@ function navigate(pageName) {
 
 const padAnswer = (function makePadAnswer(){
   let sub=0, tool="pen", ruled=true, seq=0;
+  const annotationRules={
+  "01": {
+    "title": "纸质答案模块",
+    "body": "<h4>显示规则</h4>\n        <ul><li>当前大题包含至少两个支持上传纸质答案的主观题子题时，显示本模块；不满足条件时，沿用原有作答页面。</li><li>模块位于作答区域顶部、子题 Tab 上方，展示「纸质答案」及辅助文案「上传整道大题的答案」。</li><li>切换当前大题下的子题时，模块及已上传图片保持不变。</li></ul>\n        <h4>不支持上传图片的题型</h4>\n        <p>单选题、多选题、判断题、不定项选择题、填空题、断句题、口语题、手写题、完形填空、阅读理解、听力题、短文填空、任务型阅读、选词填空、单词拼写、句型转换、篇章语填、完成句子、补全对话、短文选词、多句选词、单句选词、单词/短语翻译、用所给单词正确形式填空、连词成句、短文7选5（短文X选Y）、阅读填表、阅读匹配、阅读回答问题、多任务型阅读、情景运用题、阅读选择、阅读判断、语法选择。</p>"
+  },
+  "02": {
+    "title": "上传答案及图片展示",
+    "body": "<h4>显示规则</h4>\n        <ul><li>当前大题无图片时，展示【上传答案】按钮；存在已上传图片时，展示图片缩略图及【继续上传】控件。</li></ul>\n        <h4>操作及限制规则</h4>\n        <ul><li>点击【上传答案】，复用现有子题纸质答案上传交互。</li><li>上传成功后，图片归属于当前大题，不绑定具体子题；按上传成功的先后顺序排列。</li><li>大题级上传区域允许上传的最大图片数量与原有单个子题的最大图片数量一致；图片格式、大小限制及上传异常处理均复用现有子题上传图片的处理能力。</li><li>点击缩略图查看图片，复用原有图片预览能力。</li></ul>"
+  },
+  "03": {
+    "title": "继续上传",
+    "body": "<ul><li>存在已上传图片时，【继续上传】显示在图片列表末尾；点击后追加图片，不覆盖已有图片。</li><li>图片超出一行可展示范围时，图片列表横向滚动；每次上传成功后，定位至最新上传的图片，并保证【继续上传】控件始终可见。</li><li>达到最大图片数量时，沿用现有子题上传上限的处理规则。</li></ul>"
+  },
+  "04": {
+    "title": "删除答案图片",
+    "body": "<ul><li>点击图片右上角删除按钮，直接删除当前大题下的对应图片，不新增二次确认弹窗；删除异常处理复用现有子题图片删除规则。</li><li>删除图片不影响其他大题的图片以及各子题的独立作答内容。</li><li>删除全部大题级图片后，恢复【上传答案】的初始状态，并按原有子题作答校验规则重新判断当前大题的作答状态。</li></ul>"
+  },
+  "05": {
+    "title": "子题 Tab 切换",
+    "body": "<ul><li>沿用现有子题切换交互；仅切换当前子题的题干、独立上传图片及手写作答内容。</li><li>大题级作答图片不随子题切换而改变。</li></ul>"
+  },
+  "06": {
+    "title": "子题独立作答",
+    "body": "<ul><li>原有子题独立上传纸质答案、手写作答及相关图片管理功能保持不变。</li><li>大题级纸质答案与子题级作答可同时存在，互不覆盖、互不清除；上传大题级图片后，仍可继续进行子题独立作答。</li></ul>"
+  },
+  "07": {
+    "title": "答题状态及提交校验",
+    "body": "<p class=\"logic-emphasis\"><strong>有大题级作答图片：整道大题判定为已作答；无大题级作答图片：复用原有校验规则。</strong></p>\n        <ul><li>大题级纸质答案上传区域存在至少一张有效图片时，当前整道大题即判定为【已作答】，无需再校验各子题是否存在独立作答内容。</li><li>大题级区域不存在图片（含删除最后一张图片）时，整道大题的作答状态及提交校验复用原有基于子题作答内容的规则。</li><li>左下角【答题情况】中的当前大题题号状态，按照上述规则判断并实时更新。</li><li>最终提交整份作业时，未答题目判断及提示同步采用上述规则；有大题级作答图片的题目不再因子题无独立作答而计入未作答题目。</li><li>不具备大题级作答区域的题目，所有原有判断及校验规则保持不变。</li></ul>"
+  },
+  "08": {
+    "title": "数据归属及图片恢复",
+    "body": "<ul><li>大题级图片归属于当前大题；原有子题级纸质图片和手写作答仍分别归属于对应子题。各类作答独立保存，不自动拆分、复制或覆盖。</li><li>大题级图片的保存与恢复机制保持与现有子题图片一致：若原有子题图片支持恢复，则大题图片复用相同机制；若原有子题图片不支持恢复，则本次不新增恢复机制。</li></ul>"
+  }
+};
+  function mark(id,position=""){return `<button type="button" class="pa-annotation ${position}" data-pa-annotation="${id}" aria-label="${id} ${annotationRules[id].title}" aria-expanded="false">${id}</button>`}
   const photos=[], strokes=[[],[],[]], subPhotos=[[],[],[]];
   const questions=["求轻绳OA、OB的拉力大小；","求物块乙对水平台面的摩擦力；","欲使物块乙在水平台面上不滑动，求物块乙的最小质量。"];
   const icons={
@@ -162,8 +170,9 @@ const padAnswer = (function makePadAnswer(){
   function wholeAnswered(){return photos.length>0 || questions.every((_,i)=>subPhotos[i].length>0 || strokes[i].length>0)}
   function paperCard(){
     return `<section class="pa-paper pa-paper-compact" aria-label="本大题纸质答案">
+        ${mark("01","pa-ann-module")}${mark("08","pa-ann-data")}${mark("02","pa-ann-upload")}${!photos.length?mark("03","pa-ann-empty-more")+mark("04","pa-ann-empty-delete"):""}
         <div class="pa-paper-head"><div><strong>纸质答案</strong><p>上传整道大题的答案</p></div>${photos.length?"":`<button class="pa-upload pa-upload-outline" data-pa-upload>${icon("upload")}上传答案</button>`}</div>
-        ${photos.length?`<div class="pa-whole-photos"><div class="pa-photos" data-pa-whole-photos aria-label="本大题已上传图片">${photos.map((id,i)=>`<div class="pa-photo"><button class="pa-photo-preview" data-pa-preview="${id}" aria-label="查看第${i+1}张图片">${icon("photo")}<span>答案图片 ${i+1}</span></button><button class="pa-photo-remove" data-pa-remove="${id}" aria-label="删除第${i+1}张图片">×</button></div>`).join("")}</div><button class="pa-photo pa-photo-add" data-pa-upload aria-label="继续上传答案"><span aria-hidden="true">＋</span><small>继续上传</small></button></div>`:""}
+        ${photos.length?`<div class="pa-whole-photos">${mark("04","pa-ann-delete")}<div class="pa-photos" data-pa-whole-photos aria-label="本大题已上传图片">${photos.map((id,i)=>`<div class="pa-photo"><button class="pa-photo-preview" data-pa-preview="${id}" aria-label="查看第${i+1}张图片">${icon("photo")}<span>答案图片 ${i+1}</span></button><button class="pa-photo-remove" data-pa-remove="${id}" aria-label="删除第${i+1}张图片">×</button></div>`).join("")}</div><div class="pa-continue-anchor"><button class="pa-photo pa-photo-add" data-pa-upload aria-label="继续上传答案"><span aria-hidden="true">＋</span><small>继续上传</small></button>${mark("03","pa-ann-more")}</div></div>`:""}
       </section>`
   }
   function pathMarkup(s){return `<polyline points="${s.points.map(p=>p.join(",")).join(" ")}" stroke="${s.color}" stroke-width="${s.width}" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
@@ -172,9 +181,9 @@ const padAnswer = (function makePadAnswer(){
     return items.length?`<div class="pa-photos pa-sub-photos" aria-label="当前小题的纸质答案">${items.map((id,i)=>`<div class="pa-photo"><button class="pa-photo-preview" data-pa-sub-preview="${id}" aria-label="查看当前小题第${i+1}张图片">${icon("photo")}<span>答案图片 ${i+1}</span></button><button class="pa-photo-remove" data-pa-sub-remove="${id}" aria-label="删除当前小题第${i+1}张图片">×</button></div>`).join("")}</div>`:"";
   }
   function handCard(){return `<section class="pa-hand">
-    <div class="pa-subtabs" role="tablist" aria-label="选择小题">${questions.map((q,i)=>`<button role="tab" aria-selected="${i===sub}" class="${i===sub?"is-active":""}" data-pa-sub="${i}">第${i+1}小题(4分)</button>`).join("")}</div>
+    <div class="pa-subtabs" role="tablist" aria-label="选择小题">${questions.map((q,i)=>`<button role="tab" aria-selected="${i===sub}" class="${i===sub?"is-active":""}" data-pa-sub="${i}">第${i+1}小题(4分)</button>`).join("")}${mark("05","pa-ann-tabs")}</div>
     <div class="pa-hand-content"><div class="pa-subquestion">${questions[sub]}</div>
-    <div class="pa-tools" aria-label="手写工具"><button class="pa-sub-upload" data-pa-sub-upload>${subPhotos[sub].length?"继续上传答案":"上传纸质答案"}</button>${[["pen","签字笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空当前小题"],["lines","切换横线"]].map(([name,label])=>`<button data-pa-tool="${name}" class="${tool===name?"is-active":""}" title="${label}" aria-label="${label}">${icon(name)}</button>`).join("")}</div>
+    <div class="pa-tools" aria-label="手写工具">${mark("06","pa-ann-sub-answer")}<button class="pa-sub-upload" data-pa-sub-upload>${subPhotos[sub].length?"继续上传答案":"上传纸质答案"}</button>${[["pen","签字笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空当前小题"],["lines","切换横线"]].map(([name,label])=>`<button data-pa-tool="${name}" class="${tool===name?"is-active":""}" title="${label}" aria-label="${label}">${icon(name)}</button>`).join("")}</div>
     ${subPaperCards()}
     <div class="pa-sheet ${ruled?"pa-ruled":""}"><svg class="pa-drawing" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-label="手写作答区域">${strokes[sub].map(pathMarkup).join("")}</svg></div>
     </div></section>`}
@@ -189,6 +198,55 @@ const padAnswer = (function makePadAnswer(){
     svg.addEventListener("pointermove",e=>{if(!active)return;const p=pt(e);if(active.erase)erase(p);else{active.points.push(p);redraw()}});
     const end=()=>{active=null};svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);svg.addEventListener("lostpointercapture",end);
   }
+  function bindAnnotations(){
+    const bubble=app.querySelector(".pa-annotation-popover"), buttons=Array.from(app.querySelectorAll("[data-pa-annotation]"));
+    if(!bubble)return;
+    let active=null,pinned=false,hideTimer=null;
+    function cancelHide(){if(hideTimer!==null){clearTimeout(hideTimer);hideTimer=null}}
+    function hide(){
+      cancelHide();if(active){active.setAttribute("aria-expanded","false");active.removeAttribute("aria-describedby")}
+      active=null;pinned=false;bubble.hidden=true;
+    }
+    function place(){
+      if(!active||bubble.hidden)return;
+      const anchor=active.getBoundingClientRect(), viewW=document.documentElement.clientWidth,viewH=document.documentElement.clientHeight;
+      const w=bubble.offsetWidth,h=bubble.offsetHeight, gap=9, inset=12;
+      let left=anchor.left-w-gap;
+      if(left<inset)left=anchor.right+gap;
+      left=Math.max(inset,Math.min(left,viewW-w-inset));
+      const top=Math.max(68,Math.min(anchor.top+(anchor.height-h)/2,viewH-h-inset));
+      bubble.style.left=left+"px";bubble.style.top=top+"px";
+    }
+    function open(btn){
+      cancelHide();
+      if(active!==btn){
+        if(active){active.setAttribute("aria-expanded","false");active.removeAttribute("aria-describedby")}
+        active=btn;pinned=false;
+        const id=btn.dataset.paAnnotation,rule=annotationRules[id];
+        bubble.innerHTML=`<div class="pa-annotation-title"><span>${id}</span><strong>${rule.title}</strong></div><div class="pa-annotation-body">${rule.body}</div>`;
+        bubble.scrollTop=0;
+      }
+      btn.setAttribute("aria-expanded","true");btn.setAttribute("aria-describedby","pa-annotation-popover");
+      bubble.hidden=false;place();
+    }
+    function scheduleHide(){cancelHide();if(!pinned)hideTimer=setTimeout(()=>{if(bubble.isConnected)hide()},260)}
+    buttons.forEach(btn=>{
+      btn.addEventListener("mouseenter",()=>open(btn));
+      btn.addEventListener("mouseleave",scheduleHide);
+      btn.addEventListener("focus",()=>open(btn));
+      btn.addEventListener("blur",scheduleHide);
+      btn.addEventListener("click",e=>{e.stopPropagation();if(active===btn&&pinned){hide();return}open(btn);pinned=true});
+      btn.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();hide()}});
+    });
+    bubble.addEventListener("mouseenter",cancelHide);
+    bubble.addEventListener("mouseleave",scheduleHide);
+    bubble.addEventListener("wheel",e=>e.stopPropagation(),{passive:true});
+    const shell=app.querySelector(".pa-shell");
+    shell.addEventListener("pointerdown",e=>{if(active&&!e.target.closest(".pa-annotation,.pa-annotation-popover"))hide()});
+    app.querySelector(".pa-right-scroll")?.addEventListener("scroll",()=>{if(active)hide()},{passive:true});
+    app.querySelector("[data-pa-whole-photos]")?.addEventListener("scroll",()=>{if(active)hide()},{passive:true});
+    app.querySelector("[data-open-logic]")?.addEventListener("click",hide);
+  }
   function render(toLatest=false){
     const priorList=app.querySelector("[data-pa-whole-photos]"), oldLeft=priorList?.scrollLeft||0;
     renderPreview(`<div class="prototype-shell pa-shell"><section class="pa-frame" aria-label="PAD答题页面">
@@ -197,11 +255,12 @@ const padAnswer = (function makePadAnswer(){
       <div class="pa-stem"><p>【2024秋·肇庆期末】如图所示，质量为m的物块甲通过三段轻绳相连，三段轻绳的结点为O，轻绳OB水平B端与水平台面上的物块乙相连，轻绳OA与竖直方向的夹角为θ，物块甲及物块乙均处于静止状态，物块乙与水平面之间的动摩擦因数为μ，重力加速度为g，设最大静摩擦力等于滑动摩擦力。</p>${diagram()}<ol>${questions.map(q=>`<li>${q}</li>`).join("")}</ol></div></section>
       <section class="pa-right"><div class="pa-right-scroll">
         ${paperCard()+handCard()}
-      </div><footer class="pa-footer"><button class="pa-progress" data-pa-progress>${icon("list")}<span>答题情况</span></button><button class="pa-next" data-pa-next>下一题</button></footer></section></div>
+      </div><footer class="pa-footer">${mark("07","pa-ann-progress")}<button class="pa-progress" data-pa-progress>${icon("list")}<span>答题情况</span></button><button class="pa-next" data-pa-next>下一题</button></footer></section></div>
       <dialog class="pa-dialog"><div class="pa-dialog-head"><strong class="pa-dialog-title"></strong><button data-pa-close aria-label="关闭">×</button></div><div class="pa-dialog-body"></div></dialog>
-    </section></div>`);
+    </section><div class="pa-annotation-popover" id="pa-annotation-popover" role="tooltip" hidden></div></div>`);
     const photoList=app.querySelector("[data-pa-whole-photos]");
     if(photoList)photoList.scrollLeft=toLatest?photoList.scrollWidth:oldLeft;
+    bindAnnotations();
     app.querySelector("[data-pa-back]").addEventListener("click",()=>navigate("home"));
     app.querySelector("[data-pa-ask]").addEventListener("click",()=>showToast("提问入口示意"));
     app.querySelectorAll("[data-pa-sub]").forEach(b=>b.addEventListener("click",()=>{sub=Number(b.dataset.paSub);render()}));

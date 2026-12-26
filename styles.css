@@ -817,3 +817,33 @@ button {
 .pa-status-number.answered{color:#29865b;background:#e5f8ec;border-color:#64c492}
 .pa-status-reason{background:#f5faf7;border-radius:5px;padding:10px;color:#557664;font-size:13px}
 .pa-logic-footnote{color:#888;font-size:12px;margin-top:20px!important}
+
+
+/* 需求评审角标：仅 PAD 学生端答题原型可见，不改变实际作答控件布局。 */
+.pa-paper-compact,.pa-whole-photos,.pa-subtabs,.pa-tools,.pa-footer,.pa-continue-anchor{position:relative}
+.pa-paper-compact{outline:1px dashed #eda13b;outline-offset:2px}
+.pa-continue-anchor{flex:none;align-self:flex-start;margin-top:.15cqw}
+.pa-frame .pa-annotation{position:absolute;z-index:5;display:grid;place-items:center;width:clamp(19px,2.05cqw,26px);height:clamp(19px,2.05cqw,26px);min-width:0;min-height:0;flex:none;box-sizing:border-box;padding:0;margin:0;border:2px solid #fff;border-radius:50%;background:#ef9b30;color:#fff;font-family:Arial,"Microsoft YaHei",sans-serif;font-size:clamp(10px,1.15cqw,13px);font-weight:700;line-height:1;white-space:nowrap;box-shadow:0 1px 4px #9c652328;cursor:help;transform:none}
+.pa-frame .pa-annotation:hover,.pa-frame .pa-annotation[aria-expanded="true"]{background:#d97c14;box-shadow:0 0 0 2px #f4c487}
+.pa-frame .pa-annotation:focus-visible{outline:2px solid #d97c14;outline-offset:2px}
+.pa-frame .pa-ann-module{right:-.45cqw;top:-.65cqw}
+.pa-frame .pa-ann-data{left:-.45cqw;top:-.65cqw}
+.pa-frame .pa-ann-upload{left:-.65cqw;top:calc(50% - .5cqw)}
+.pa-frame .pa-ann-empty-more{right:8.5cqw;bottom:-.7cqw}
+.pa-frame .pa-ann-empty-delete{left:33%;bottom:-.7cqw}
+.pa-frame .pa-ann-delete{left:6.35cqw;top:-.72cqw}
+.pa-frame .pa-ann-more{right:-.7cqw;top:calc(50% - .9cqw)}
+.pa-frame .pa-ann-tabs{right:.2cqw;bottom:-.65cqw}
+.pa-frame .pa-ann-sub-answer{left:9.3cqw;top:-.7cqw}
+.pa-frame .pa-ann-progress{left:.3cqw;top:.2cqw}
+.pa-annotation-popover{position:fixed;z-index:28;width:min(440px,calc(100vw - 24px));max-height:min(470px,calc(100dvh - 84px));overflow-y:auto;overscroll-behavior:contain;padding:15px 17px 17px;border:1px solid #e8c59b;border-radius:9px;background:#fff;color:#353535;box-shadow:0 8px 28px #0003;font:13px/1.65 "Microsoft YaHei","PingFang SC",Arial,sans-serif;text-align:left;scrollbar-width:thin}
+.pa-annotation-popover[hidden]{display:none}
+.pa-annotation-title{display:flex;align-items:center;gap:8px;padding-bottom:9px;border-bottom:1px solid #f0e4d6;margin-bottom:10px;font-size:15px;line-height:1.4;color:#292929}
+.pa-annotation-title>span{display:grid;place-items:center;width:25px;height:25px;flex:none;background:#ef9b30;color:#fff;border-radius:50%;font-size:12px;font-weight:700}
+.pa-annotation-body h4{font-size:13px;color:#333;margin:12px 0 5px;font-weight:650}
+.pa-annotation-body h4:first-child{margin-top:0}
+.pa-annotation-body p{margin:6px 0}
+.pa-annotation-body ul{margin:5px 0 8px;padding-left:18px}
+.pa-annotation-body li{margin:5px 0;line-height:1.65}
+.pa-annotation-body .logic-emphasis{margin:0 0 8px;font-size:13px}
+@media(max-width:700px){.pa-frame .pa-annotation{width:17px;height:17px;font-size:9px;border-width:1px}.pa-frame .pa-ann-module{right:0;top:-2px}.pa-frame .pa-ann-data{left:0;top:-2px}.pa-frame .pa-ann-upload{left:-2px}.pa-frame .pa-ann-tabs{right:1px}.pa-frame .pa-ann-progress{left:0}}
