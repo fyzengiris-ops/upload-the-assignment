@@ -874,3 +874,12 @@ button {
 .rv-frame .rv-annotation{display:grid;place-items:center;flex:none;width:clamp(19px,2.05cqw,26px);height:clamp(19px,2.05cqw,26px);box-sizing:border-box;padding:0;margin:0;border:2px solid #fff;border-radius:50%;background:#ef9b30;color:#fff;font:700 clamp(10px,1.15cqw,13px)/1 Arial,"Microsoft YaHei",sans-serif;box-shadow:0 1px 4px #9c652328;cursor:help}
 .rv-frame .rv-annotation:hover,.rv-frame .rv-annotation[aria-expanded="true"]{background:#d97c14;box-shadow:0 0 0 2px #f4c487}
 .rv-frame .rv-annotation:focus-visible{outline:2px solid #d97c14;outline-offset:2px}
+
+
+/* 课内作业讲评：复用作答展示规则角标，保留原页面交互。 */
+.cr-view-answer-row{display:flex;align-items:center;gap:.55cqw;margin:0 5.55cqw 3.1cqw}
+.cr-view-answer-row .cr-view-answer{margin:0}
+.cr-frame .cr-annotation{display:grid;place-items:center;flex:none;width:clamp(19px,2.05cqw,26px);height:clamp(19px,2.05cqw,26px);box-sizing:border-box;padding:0;margin:0;border:2px solid #fff;border-radius:50%;background:#ef9b30;color:#fff;font:700 clamp(10px,1.15cqw,13px)/1 Arial,"Microsoft YaHei",sans-serif;box-shadow:0 1px 4px #9c652328;cursor:help}
+.cr-frame .cr-annotation:hover,.cr-frame .cr-annotation[aria-expanded="true"]{background:#d97c14;box-shadow:0 0 0 2px #f4c487}
+.cr-frame .cr-annotation:focus-visible{outline:2px solid #d97c14;outline-offset:2px}
+.cr-frame .cr-ann-record{position:absolute;left:calc(-1 * clamp(25px,2.7cqw,34px));top:0;z-index:2}

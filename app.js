@@ -678,17 +678,67 @@ const reviewPad = (function makeReview(){
 
 const classReviewPad = (function makeClassReview(){
   let page="review",sub=0,question=15,detail="detail",panel=true,selected=false,flowers=0,flags=[false,false,false],tool="pen",showAnswer=true,marks=[];
+  const annotationRules={"01":{"title":"学生作答内容展示规则","body":"<h4>适用范围</h4><p>支持大题级纸质答案上传的带子题大题。教师仍按子题维度查看学生作答内容。</p><h4>展示规则</h4><ul><li><b>学生仅大题提交作答：</b>从该大题下任一子题进入查看，均展示学生提交的全部大题级作答图片，按学生上传图片的顺序展示。</li><li><b>学生大题子题混合作答：</b>先展示该大题的全部大题级作答图片（按上传顺序），再展示当前所查看子题独立提交的纸质答案图片或手写作答内容。若当前子题无独立作答内容，则仅展示大题级图片；不展示其他子题的独立作答内容。</li><li><b>学生仅子题作答：</b>沿用原有子题作答内容的读取及展示规则，不做调整。</li></ul><h4>保留规则</h4><p>子题独立图片及手写内容的展示方式、当前子题得分及其他讲评业务逻辑保持不变。</p>"}};
+  function mark(pos=""){return `<button type="button" class="cr-annotation ${pos}" data-cr-annotation="01" aria-label="01 学生作答内容展示规则" aria-expanded="false">01</button>`}
   const groups=["全错","(0-1]分","(1-2]分","(2-3]分","(3-4)分","全对"];
   function bind(s,fn){app.querySelectorAll(s).forEach(e=>e.addEventListener("click",()=>fn(e)))}
   const frac=(n,d)=>`<span class="rv-frac"><span>${n}</span><span>${d}</span></span>`;
   function stem(){return `<div>在① ${frac("b","a")} = ${frac("cos B + 1","√3 sin A")}，② 2b sin A = a tan B，③ (a − c) sin A + c sin(A + B)，补充在下面的横线上，并加以解答。</div><div>已知 △ABC 的内角 A，B，C 所对的边分别是 a，b，c，满足____。</div>`}
   function picture(){return `<div class="cr-picture" role="img" aria-label="学生作答图片示意：自适应学习页面"><div class="cr-pic-top"><small>4:31　返回 ···</small><span>自适应学习</span><small>◉ ◇ 88%</small></div><div class="cr-pic-subject">英语　　 <b>数学</b>　　 物理　　 化学　　 生物 <span>学情报告</span></div><div class="cr-pic-layout"><div class="cr-pic-tree"><div class="cr-pic-chapter"><strong>27.2 反比例函数的图象和性质 ⌄</strong><small>人教版 · 九年级上 ⇄</small></div><div class="cr-pic-node-space"><small>切换背景　可溯源</small><div class="cr-pic-nodes">${["反比例函数的性质","反比例函数的图象","反比例函数系数k的几何意义","反比例函数与一次函数的交点问题"].map(n=>`<div><i>◈</i><span><em>常考</em> ${n}</span></div>`).join("")}</div></div><div class="cr-pic-legend">掌握程度 ⓘ　🟢 精通　🔵 熟练掌握　🟡 基本掌握　🟠 初步掌握　⚪ 未练习 <b>学前诊断</b></div></div><div class="cr-pic-side"><section><strong>知识点掌握统计</strong><small>未练习：4</small><div class="cr-robot"><div>◉　◉</div><i></i></div><p>知识点待解锁，快开启首次练习吧</p></section><section class="cr-practice">练习记录</section><section><strong>小乐老师推荐</strong><p>课程中心　›　精选卷</p><div class="cr-pic-course">▣</div></section></div></div></div>`}
   function avatar(){return `<svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="44" fill="#effbf5"/><circle cx="45" cy="32" r="25" fill="#c6efd9"/><path d="M12 77a37 29 0 0 1 66 0A44 44 0 0 1 12 77" fill="#c6efd9"/></svg>`}
-  function layout(content,cls,aria){renderPreview(`<div class="prototype-shell tg-shell"><section class="cr-frame ${cls}" aria-label="${aria}">${content}</section></div>`)}
+  function layout(content,cls,aria){renderPreview(`<div class="prototype-shell tg-shell"><section class="cr-frame ${cls}" aria-label="${aria}">${content}</section>${cls!=="cr-group"?'<div class="pa-annotation-popover cr-annotation-popover" id="cr-annotation-popover" role="tooltip" hidden></div>':""}</div>`);if(cls!=="cr-group")bindAnnotations()}
+  function bindAnnotations(){
+    const bubble=app.querySelector(".cr-annotation-popover"), buttons=Array.from(app.querySelectorAll("[data-cr-annotation]"));
+    if(!bubble)return;
+    let active=null,pinned=false,hideTimer=null;
+    function cancelHide(){if(hideTimer!==null){clearTimeout(hideTimer);hideTimer=null}}
+    function hide(){
+      cancelHide();if(active){active.setAttribute("aria-expanded","false");active.removeAttribute("aria-describedby")}
+      active=null;pinned=false;bubble.hidden=true;
+    }
+    function place(){
+      if(!active||bubble.hidden)return;
+      const anchor=active.getBoundingClientRect(), viewW=document.documentElement.clientWidth,viewH=document.documentElement.clientHeight;
+      const w=bubble.offsetWidth,h=bubble.offsetHeight, gap=9, inset=12;
+      let left=anchor.left-w-gap;
+      if(left<inset)left=anchor.right+gap;
+      left=Math.max(inset,Math.min(left,viewW-w-inset));
+      const top=Math.max(68,Math.min(anchor.top+(anchor.height-h)/2,viewH-h-inset));
+      bubble.style.left=left+"px";bubble.style.top=top+"px";
+    }
+    function open(btn){
+      cancelHide();
+      if(active!==btn){
+        if(active){active.setAttribute("aria-expanded","false");active.removeAttribute("aria-describedby")}
+        active=btn;pinned=false;
+        const id=btn.dataset.crAnnotation,rule=annotationRules[id];
+        bubble.innerHTML=`<div class="pa-annotation-title"><span>${id}</span><strong>${rule.title}</strong></div><div class="pa-annotation-body">${rule.body}</div>`;
+        bubble.scrollTop=0;
+      }
+      btn.setAttribute("aria-expanded","true");btn.setAttribute("aria-describedby","cr-annotation-popover");
+      bubble.hidden=false;place();
+    }
+    function scheduleHide(){cancelHide();if(!pinned)hideTimer=setTimeout(()=>{if(bubble.isConnected)hide()},260)}
+    buttons.forEach(btn=>{
+      btn.addEventListener("mouseenter",()=>open(btn));
+      btn.addEventListener("mouseleave",scheduleHide);
+      btn.addEventListener("focus",()=>open(btn));
+      btn.addEventListener("blur",scheduleHide);
+      btn.addEventListener("click",e=>{e.stopPropagation();if(active===btn&&pinned){hide();return}open(btn);pinned=true});
+      btn.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();hide()}});
+    });
+    bubble.addEventListener("mouseenter",cancelHide);
+    bubble.addEventListener("mouseleave",scheduleHide);
+    bubble.addEventListener("wheel",e=>e.stopPropagation(),{passive:true});
+    const shell=app.querySelector(".tg-shell");
+    shell.addEventListener("pointerdown",e=>{if(active&&!e.target.closest(".cr-annotation,.cr-annotation-popover"))hide()});
+    app.querySelectorAll(".cr-question-scroll, .cr-record-scroll").forEach(scroller=>scroller.addEventListener("scroll",()=>{if(active)hide()},{passive:true}));
+    app.querySelector("[data-open-logic]")?.addEventListener("click",hide);
+  }
   function review(){
     page="review";
     layout(`<header class="cr-header cr-main-header"><div class="cr-left-head"><button data-cr-report>〈 作业报告</button><span>杨莉莉作业讲评</span><span class="cr-class-tag">课中</span></div><div class="cr-toolbar"><button data-cr-tool="pen" class="${tool==="pen"?"active":""}" aria-label="画笔">✎</button><button data-cr-tool="eraser" class="${tool==="eraser"?"active":""}" aria-label="橡皮擦">◇</button><button data-cr-clear aria-label="清空笔迹">▤</button></div><div class="cr-switches">${["标记","答案","同步"].map((x,i)=>`<button class="cr-toggle ${flags[i]?"on":""}" data-cr-flag="${i}" role="switch" aria-checked="${flags[i]}"><i></i>${x}</button>`).join("")}</div><button data-cr-list>作业列表 〉</button></header>
-    <div class="cr-review-body ${panel?"":"no-panel"}"><section class="cr-question-pane"><div class="cr-question-title">第一大题 <small>（共17题，总分71分，该题8分）</small></div><div class="cr-question-scroll"><div class="cr-rate">班级正确率：<i></i></div><div class="cr-stem rv-formula">${stem()}</div><div class="cr-subquestion"><span>第${sub+1}小题(4分)</span><p>${sub===0?"求角 B；":"求 △ABC 的面积。"}</p></div><button class="cr-view-answer" data-cr-view>${showAnswer?"查看作答":"查看作答"}</button>${showAnswer?`<div class="cr-inline-picture">${picture()}</div>`:""}</div></section>
+    <div class="cr-review-body ${panel?"":"no-panel"}"><section class="cr-question-pane"><div class="cr-question-title">第一大题 <small>（共17题，总分71分，该题8分）</small></div><div class="cr-question-scroll"><div class="cr-rate">班级正确率：<i></i></div><div class="cr-stem rv-formula">${stem()}</div><div class="cr-subquestion"><span>第${sub+1}小题(4分)</span><p>${sub===0?"求角 B；":"求 △ABC 的面积。"}</p></div><div class="cr-view-answer-row"><button class="cr-view-answer" data-cr-view>${showAnswer?"查看作答":"查看作答"}</button>${mark()}</div>${showAnswer?`<div class="cr-inline-picture">${picture()}</div>`:""}</div></section>
     ${panel?`<aside class="cr-detail-pane"><div class="cr-detail-tabs"><button data-cr-tab="overview" class="${detail==="overview"?"active":""}">答题概览</button><button data-cr-tab="detail" class="${detail==="detail"?"active":""}">答题详情</button><button data-cr-panel aria-label="关闭答题详情">×</button></div><div class="cr-detail-count"><div><button data-cr-prev aria-label="上一题">↶</button> <b>${question}</b>/17题 <button data-cr-next aria-label="下一题">↷</button></div><span>平均正确率：0%</span></div><div class="cr-detail-sub"><button data-cr-sub-prev ${sub===0?"disabled":""} aria-label="上一小题">‹</button><span>第${sub+1}小题　平均得分:0分</span><button data-cr-sub-next ${sub===1?"disabled":""} aria-label="下一小题">›</button></div>${detail==="detail"?`<div class="cr-bars">${groups.map((g,i)=>`<button class="cr-bar" data-cr-group="${i}" ${i?"disabled":""} aria-label="${g} ${i?0:1}人 占比${i?0:100}%"><span>${g}</span><div><i><b style="width:${i?0:100}%"></b></i><small>${i?0:1}人 占比${i?0:100}.0%</small></div></button>`).join("")}</div>`:`<div class="cr-overview"><p>第${question}题　平均正确率：0%</p><button class="tg-primary" data-cr-tab="detail">查看答题详情</button></div>`}</aside>`:`<button class="cr-reopen" data-cr-panel>答题详情</button>`}</div>`,
     "cr-review","PAD教师端课内作业讲评");
     bind("[data-cr-group]",e=>{if(!e.disabled){selected=false;page="group";render()}});
@@ -715,7 +765,7 @@ const classReviewPad = (function makeClassReview(){
   }
   function record(){
     page="record";
-    layout(`<header class="cr-header cr-record-header"><span>杨莉莉的答题记录</span><button data-cr-close aria-label="关闭答题记录">×</button></header><div class="cr-record-title"><span>第一大题</span><span><b>${question}</b>/17题</span></div><div class="cr-record-scroll"><div class="cr-record-sub"><span>第${sub+1}小题</span><span><b>${sub+1}</b>/2题</span></div><div class="cr-record-score">× 0</div><div class="cr-record-picture">${picture()}<svg class="cr-red-marks" viewBox="0 0 100 220" aria-hidden="true"><path d="M91 8Q34 89 18 179M65 46Q20 107 8 159M21 181q4 18 -7 29" stroke="#bd352b" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div></div>`,
+    layout(`<header class="cr-header cr-record-header"><span>杨莉莉的答题记录</span><button data-cr-close aria-label="关闭答题记录">×</button></header><div class="cr-record-title"><span>第一大题</span><span><b>${question}</b>/17题</span></div><div class="cr-record-scroll"><div class="cr-record-sub"><span>第${sub+1}小题</span><span><b>${sub+1}</b>/2题</span></div><div class="cr-record-score">× 0</div><div class="cr-record-picture">${mark("cr-ann-record")}${picture()}<svg class="cr-red-marks" viewBox="0 0 100 220" aria-hidden="true"><path d="M91 8Q34 89 18 179M65 46Q20 107 8 159M21 181q4 18 -7 29" stroke="#bd352b" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div></div>`,
     "cr-record","杨莉莉的答题记录");
     bind("[data-cr-close]",()=>{page="group";render()});
   }
