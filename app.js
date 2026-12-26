@@ -33,8 +33,35 @@ function logicSidebar() {
   return `
     <div class="logic-overlay" data-logic-overlay hidden></div>
     <aside class="logic-sidebar" data-logic-sidebar aria-label="学生端答题业务逻辑" aria-hidden="true">
-      <div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">本次交互调整</span><h2>学生端答题</h2></div><button class="logic-close" data-close-logic aria-label="关闭业务逻辑">×</button></div>
-      <div class="logic-sidebar-content"><h3>当前原型范围</h3><p>保留整道大题纸质答案上传、各小题独立图片上传及手写作答。详细业务规则待补充。</p></div>
+      <div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">本次交互调整 · 增量需求</span><h2>学生端答题</h2></div><button class="logic-close" data-close-logic aria-label="关闭业务逻辑">×</button></div>
+      <div class="logic-sidebar-content pa-logic">
+        <h3>一、需求背景与改动范围</h3>
+        <p>学生在纸上连续完成多个小题时，原有按小题分别上传的方式操作较为繁琐。本次在带子题的大题中新增大题级纸质答案上传区域，支持一次上传包含多个子题作答内容的图片。原有子题独立上传及手写作答能力保持不变。</p>
+        <h3>01｜纸质答案模块</h3>
+        <h4>显示规则</h4>
+        <ul><li>当前大题包含至少两个支持上传纸质答案的主观题子题时，显示本模块；不满足条件时，沿用原有作答页面。</li><li>模块位于作答区域顶部、子题 Tab 上方，展示「纸质答案」及辅助文案「上传整道大题的答案」。</li><li>切换当前大题下的子题时，模块及已上传图片保持不变。</li></ul>
+        <h4>不支持上传图片的题型</h4>
+        <p>单选题、多选题、判断题、不定项选择题、填空题、断句题、口语题、手写题、完形填空、阅读理解、听力题、短文填空、任务型阅读、选词填空、单词拼写、句型转换、篇章语填、完成句子、补全对话、短文选词、多句选词、单句选词、单词/短语翻译、用所给单词正确形式填空、连词成句、短文7选5（短文X选Y）、阅读填表、阅读匹配、阅读回答问题、多任务型阅读、情景运用题、阅读选择、阅读判断、语法选择。</p>
+        <h3>02｜上传答案及图片展示</h3>
+        <h4>显示规则</h4>
+        <ul><li>当前大题无图片时，展示【上传答案】按钮；存在已上传图片时，展示图片缩略图及【继续上传】控件。</li></ul>
+        <h4>操作及限制规则</h4>
+        <ul><li>点击【上传答案】，复用现有子题纸质答案上传交互。</li><li>上传成功后，图片归属于当前大题，不绑定具体子题；按上传成功的先后顺序排列。</li><li>大题级上传区域允许上传的最大图片数量与原有单个子题的最大图片数量一致；图片格式、大小限制及上传异常处理均复用现有子题上传图片的处理能力。</li><li>点击缩略图查看图片，复用原有图片预览能力。</li></ul>
+        <h3>03｜继续上传</h3>
+        <ul><li>存在已上传图片时，【继续上传】显示在图片列表末尾；点击后追加图片，不覆盖已有图片。</li><li>图片超出一行可展示范围时，图片列表横向滚动；每次上传成功后，定位至最新上传的图片，并保证【继续上传】控件始终可见。</li><li>达到最大图片数量时，沿用现有子题上传上限的处理规则。</li></ul>
+        <h3>04｜删除答案图片</h3>
+        <ul><li>点击图片右上角删除按钮，直接删除当前大题下的对应图片，不新增二次确认弹窗；删除异常处理复用现有子题图片删除规则。</li><li>删除图片不影响其他大题的图片以及各子题的独立作答内容。</li><li>删除全部大题级图片后，恢复【上传答案】的初始状态，并按原有子题作答校验规则重新判断当前大题的作答状态。</li></ul>
+        <h3>05｜子题 Tab 切换</h3>
+        <ul><li>沿用现有子题切换交互；仅切换当前子题的题干、独立上传图片及手写作答内容。</li><li>大题级作答图片不随子题切换而改变。</li></ul>
+        <h3>06｜子题独立作答</h3>
+        <ul><li>原有子题独立上传纸质答案、手写作答及相关图片管理功能保持不变。</li><li>大题级纸质答案与子题级作答可同时存在，互不覆盖、互不清除；上传大题级图片后，仍可继续进行子题独立作答。</li></ul>
+        <h3>07｜答题状态及提交校验</h3>
+        <p class="logic-emphasis"><strong>有大题级作答图片：整道大题判定为已作答；无大题级作答图片：复用原有校验规则。</strong></p>
+        <ul><li>大题级纸质答案上传区域存在至少一张有效图片时，当前整道大题即判定为【已作答】，无需再校验各子题是否存在独立作答内容。</li><li>大题级区域不存在图片（含删除最后一张图片）时，整道大题的作答状态及提交校验复用原有基于子题作答内容的规则。</li><li>左下角【答题情况】中的当前大题题号状态，按照上述规则判断并实时更新。</li><li>最终提交整份作业时，未答题目判断及提示同步采用上述规则；有大题级作答图片的题目不再因子题无独立作答而计入未作答题目。</li><li>不具备大题级作答区域的题目，所有原有判断及校验规则保持不变。</li></ul>
+        <h3>08｜数据归属及图片恢复</h3>
+        <ul><li>大题级图片归属于当前大题；原有子题级纸质图片和手写作答仍分别归属于对应子题。各类作答独立保存，不自动拆分、复制或覆盖。</li><li>大题级图片的保存与恢复机制保持与现有子题图片一致：若原有子题图片支持恢复，则大题图片复用相同机制；若原有子题图片不支持恢复，则本次不新增恢复机制。</li></ul>
+        <p class="pa-logic-footnote">原型说明：图片上传为示意操作；具体上传上限、格式、大小、异常及恢复规则以现有子题功能为准。原型只模拟一题，不代表实际整份作业的提交服务。</p>
+      </div>
     </aside>`;
 }
 
@@ -131,10 +158,12 @@ const padAnswer = (function makePadAnswer(){
     <path d="M130 86V36" stroke-dasharray="4 4" stroke-width="1.3"/><path d="M130 56a30 30 0 0 1 16 5" stroke-width="1.4"/>
     </g><g fill="#454545" font-size="13"><text x="48" y="91">乙</text><text x="123" y="164">甲</text><text x="136" y="100">O</text><text x="77" y="78">B</text><text x="176" y="37">A</text><text x="137" y="54">θ</text></g>
     </svg>`}
+  // 原型中的题目均为支持图片上传的主观题；无大题图时仅模拟原有子题校验。
+  function wholeAnswered(){return photos.length>0 || questions.every((_,i)=>subPhotos[i].length>0 || strokes[i].length>0)}
   function paperCard(){
     return `<section class="pa-paper pa-paper-compact" aria-label="本大题纸质答案">
         <div class="pa-paper-head"><div><strong>纸质答案</strong><p>上传整道大题的答案</p></div>${photos.length?"":`<button class="pa-upload pa-upload-outline" data-pa-upload>${icon("upload")}上传答案</button>`}</div>
-        ${photos.length?`<div class="pa-photos">${photos.map((id,i)=>`<div class="pa-photo"><button class="pa-photo-preview" data-pa-preview="${id}" aria-label="查看第${i+1}张图片">${icon("photo")}<span>答案图片 ${i+1}</span></button><button class="pa-photo-remove" data-pa-remove="${id}" aria-label="删除第${i+1}张图片">×</button></div>`).join("")}<button class="pa-photo pa-photo-add" data-pa-upload aria-label="继续上传答案"><span aria-hidden="true">＋</span><small>继续上传</small></button></div>`:""}
+        ${photos.length?`<div class="pa-whole-photos"><div class="pa-photos" data-pa-whole-photos aria-label="本大题已上传图片">${photos.map((id,i)=>`<div class="pa-photo"><button class="pa-photo-preview" data-pa-preview="${id}" aria-label="查看第${i+1}张图片">${icon("photo")}<span>答案图片 ${i+1}</span></button><button class="pa-photo-remove" data-pa-remove="${id}" aria-label="删除第${i+1}张图片">×</button></div>`).join("")}</div><button class="pa-photo pa-photo-add" data-pa-upload aria-label="继续上传答案"><span aria-hidden="true">＋</span><small>继续上传</small></button></div>`:""}
       </section>`
   }
   function pathMarkup(s){return `<polyline points="${s.points.map(p=>p.join(",")).join(" ")}" stroke="${s.color}" stroke-width="${s.width}" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
@@ -160,7 +189,8 @@ const padAnswer = (function makePadAnswer(){
     svg.addEventListener("pointermove",e=>{if(!active)return;const p=pt(e);if(active.erase)erase(p);else{active.points.push(p);redraw()}});
     const end=()=>{active=null};svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);svg.addEventListener("lostpointercapture",end);
   }
-  function render(){
+  function render(toLatest=false){
+    const priorList=app.querySelector("[data-pa-whole-photos]"), oldLeft=priorList?.scrollLeft||0;
     renderPreview(`<div class="prototype-shell pa-shell"><section class="pa-frame" aria-label="PAD答题页面">
       <header class="pa-header"><div class="pa-status"><span>2:13 <small>● ◦ ◦ ···</small></span><span class="pa-status-right">◉ ▰ ◇ 24%</span></div><div class="pa-nav"><button data-pa-back>〈 返回 03:20</button><span>2026-12-16...</span><span class="pa-nav-icons" aria-hidden="true">▣　◇　⋯</span></div></header>
       <div class="pa-main"><section class="pa-left"><div class="pa-question-head"><strong>第一大题</strong><span>（共1题，总分12分，该题12分）</span><button class="pa-ask" data-pa-ask>ⓘ 提问</button><span class="pa-counter"><b>1</b>/1题</span></div>
@@ -170,17 +200,22 @@ const padAnswer = (function makePadAnswer(){
       </div><footer class="pa-footer"><button class="pa-progress" data-pa-progress>${icon("list")}<span>答题情况</span></button><button class="pa-next" data-pa-next>下一题</button></footer></section></div>
       <dialog class="pa-dialog"><div class="pa-dialog-head"><strong class="pa-dialog-title"></strong><button data-pa-close aria-label="关闭">×</button></div><div class="pa-dialog-body"></div></dialog>
     </section></div>`);
+    const photoList=app.querySelector("[data-pa-whole-photos]");
+    if(photoList)photoList.scrollLeft=toLatest?photoList.scrollWidth:oldLeft;
     app.querySelector("[data-pa-back]").addEventListener("click",()=>navigate("home"));
     app.querySelector("[data-pa-ask]").addEventListener("click",()=>showToast("提问入口示意"));
     app.querySelectorAll("[data-pa-sub]").forEach(b=>b.addEventListener("click",()=>{sub=Number(b.dataset.paSub);render()}));
-    app.querySelectorAll("[data-pa-upload]").forEach(b=>b.addEventListener("click",()=>{photos.push(++seq);render()}));
+    app.querySelectorAll("[data-pa-upload]").forEach(b=>b.addEventListener("click",()=>{photos.push(++seq);render(true)}));
     app.querySelectorAll("[data-pa-remove]").forEach(b=>b.addEventListener("click",()=>{const i=photos.indexOf(Number(b.dataset.paRemove));if(i>=0)photos.splice(i,1);render()}));
     app.querySelectorAll("[data-pa-preview]").forEach(b=>b.addEventListener("click",()=>{const i=photos.indexOf(Number(b.dataset.paPreview));showDialog("答案图片 "+(i+1),`<div class="pa-mock-preview">${icon("photo")}<p>学生纸质作答图片（原型示意）</p></div>`)}));
     app.querySelectorAll("[data-pa-sub-upload]").forEach(b=>b.addEventListener("click",()=>{subPhotos[sub].push(++seq);render()}));
     app.querySelectorAll("[data-pa-sub-remove]").forEach(b=>b.addEventListener("click",()=>{const i=subPhotos[sub].indexOf(Number(b.dataset.paSubRemove));if(i>=0)subPhotos[sub].splice(i,1);render()}));
     app.querySelectorAll("[data-pa-sub-preview]").forEach(b=>b.addEventListener("click",()=>{const i=subPhotos[sub].indexOf(Number(b.dataset.paSubPreview));showDialog("第"+(sub+1)+"小题 · 答案图片 "+(i+1),`<div class="pa-mock-preview">${icon("photo")}<p>当前小题纸质作答图片（原型示意）</p></div>`)}));
     app.querySelectorAll("[data-pa-tool]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.paTool;if(t==="trash")strokes[sub]=[];else if(t==="lines")ruled=!ruled;else tool=t;render()}));
-    app.querySelector("[data-pa-progress]").addEventListener("click",()=>showDialog("答题情况",`<p>纸质答案：${photos.length?"已上传 "+photos.length+" 张图片":"未上传"}</p>${questions.map((q,i)=>`<p>第${i+1}小题手写作答：${strokes[i].length?"已作答":"未作答"}；纸质答案：${subPhotos[i].length?"已上传 "+subPhotos[i].length+" 张图片":"未上传"}</p>`).join("")}`));
+    app.querySelector("[data-pa-progress]").addEventListener("click",()=>{
+      const answered=wholeAnswered();
+      showDialog("答题情况",`<div class="pa-status-summary"><span>已作答 ${answered?1:0}题</span><span>未作答 ${answered?0:1}题</span></div><div class="pa-status-question"><span class="pa-status-number ${answered?"answered":""}" data-pa-question-status="${answered?"answered":"unanswered"}">1</span><strong>第一大题 · ${answered?"已作答":"未作答"}</strong></div><p class="pa-status-reason">${photos.length?"已上传整题纸质答案，整道大题已作答；不再校验子题独立作答。":"暂无整题纸质答案，按原有子题规则判断（原型示意）。"}</p><p>整题纸质答案：${photos.length?"已上传 "+photos.length+" 张图片":"未上传"}</p>${questions.map((q,i)=>`<p>第${i+1}小题独立作答：${strokes[i].length?"有手写内容":"无独立手写内容"}；${subPhotos[i].length?"已上传 "+subPhotos[i].length+" 张图片":"无独立图片"}</p>`).join("")}`);
+    });
     app.querySelector("[data-pa-next]").addEventListener("click",()=>{if(sub<2){sub++;render()}else showToast("当前原型仅包含这一道大题")});
     app.querySelector("[data-pa-close]").addEventListener("click",()=>app.querySelector(".pa-dialog").close());
     drawSetup();

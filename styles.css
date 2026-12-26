@@ -805,3 +805,15 @@ button {
 .tg-whole-page{position:relative;flex:none;width:100%;overflow:hidden;border:1px solid #eaeae5;background:#fcfbf7}
 .tg-whole-page .tg-answer-svg{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--tg-rotated-width,100%);height:auto;max-width:none;max-height:none;touch-action:pan-y}
 .tg-whole-current{margin-right:auto;align-self:center;color:#999;font-size:1.8cqw}
+
+
+/* 大题图片横向滚动：继续上传控件独立保留在可视区域。 */
+.pa-whole-photos{display:flex;align-items:flex-start;gap:.65cqw;margin-top:.45cqw;min-width:0;max-width:100%}
+.pa-paper-compact .pa-whole-photos>.pa-photos{flex:0 1 auto;min-width:0;margin:0;padding:.15cqw 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#b8d7c5 transparent}
+.pa-whole-photos>.pa-photo-add{flex:none;margin-top:.15cqw}
+.pa-status-summary{display:flex;gap:16px;color:#777;font-size:13px;margin-bottom:14px}
+.pa-status-question{display:flex;align-items:center;gap:12px}
+.pa-status-number{display:grid;place-items:center;width:35px;height:35px;border:1px solid #ddd;border-radius:5px;background:#f5f5f5;color:#888}
+.pa-status-number.answered{color:#29865b;background:#e5f8ec;border-color:#64c492}
+.pa-status-reason{background:#f5faf7;border-radius:5px;padding:10px;color:#557664;font-size:13px}
+.pa-logic-footnote{color:#888;font-size:12px;margin-top:20px!important}
