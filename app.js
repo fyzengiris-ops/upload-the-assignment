@@ -11,11 +11,6 @@ const pages = {
         frameClass: "landscape",
         hotspotClass: "home-upload",
       },
-      mobile: {
-        image: "./原图/首页1.jpg",
-        frameClass: "mobile-portrait",
-        hotspotClass: "mobile-home-upload",
-      },
     },
   },
   photo: {
@@ -28,11 +23,6 @@ const pages = {
         frameClass: "portrait",
         hotspotClass: "photo-to-cut",
       },
-      mobile: {
-        image: "./原图/拍照1.jpg",
-        frameClass: "mobile-portrait",
-        hotspotClass: "mobile-photo-to-cut",
-      },
     },
   },
   cut: {
@@ -44,11 +34,6 @@ const pages = {
         image: "./原图/切题.jpg",
         frameClass: "portrait",
         hotspotClass: "cut-save",
-      },
-      mobile: {
-        image: "./原图/切题1.jpg",
-        frameClass: "mobile-portrait",
-        hotspotClass: "mobile-cut-save",
       },
     },
   },
@@ -63,7 +48,6 @@ function terminalToolbar() {
       <span class="terminal-toolbar-label">查看终端</span>
       <div class="terminal-switch" role="group" aria-label="选择查看终端">
         <button class="terminal-option ${currentTerminal === "pad" ? "active" : ""}" type="button" data-terminal="pad">PAD学生端</button>
-        <button class="terminal-option ${currentTerminal === "mobile" ? "active" : ""}" type="button" data-terminal="mobile">手机端</button>
         <button class="terminal-option ${currentTerminal === "teacher" ? "active" : ""}" type="button" data-terminal="teacher">PAD教师端-批改</button>
         <button class="terminal-option ${currentTerminal === "review" ? "active" : ""}" type="button" data-terminal="review">PAD教师端-作业讲评</button>
         <button class="terminal-option ${currentTerminal === "classReview" ? "active" : ""}" type="button" data-terminal="classReview">PAD教师端-课内作业讲评</button>
