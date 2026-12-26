@@ -1108,3 +1108,14 @@ button {
 .pr-modal>div{width:min(850px,92vw);max-height:85vh;background:#fff;overflow:auto;box-shadow:0 10px 40px #0005}
 @media(max-width:1550px){.terminal-toolbar{justify-content:flex-start;overflow-x:auto;padding-left:8px;padding-right:96px;gap:5px}.terminal-toolbar-label{display:none}.terminal-switch,.pa-plan-control{flex:none}.terminal-option{white-space:nowrap;min-width:0;padding:7px 8px}.logic-toggle{position:fixed;top:11px;right:8px;background:#292b2f}.pa-plan-control{margin-left:0}.pa-plan-control>span{display:none}}
 @media(max-width:800px){.pr-frame{min-width:760px}.pr-shell{justify-content:flex-start;overflow-x:auto}.terminal-option{font-size:11px;padding:7px 5px}}
+
+
+/* 教师端整题作答：图片按上传顺序纵向连续展示，固定高度，独立滚动。 */
+.tg-whole-scroll{height:42cqw;min-height:42cqw;max-height:42cqw;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#9daaa3 #f1f3f2;scrollbar-gutter:stable;touch-action:pan-y;border:1px solid #e5e5e5;background:#fff;padding:1.1cqw;display:flex;flex-direction:column;gap:1.25cqw}
+.tg-whole-scroll::-webkit-scrollbar{width:8px}
+.tg-whole-scroll::-webkit-scrollbar-track{background:#f1f3f2;border-radius:5px}
+.tg-whole-scroll::-webkit-scrollbar-thumb{background:#9daaa3;border-radius:5px;border:1px solid #f1f3f2}
+.tg-whole-scroll:focus-visible{outline:2px solid #69c69d;outline-offset:1px}
+.tg-whole-page{position:relative;flex:none;width:100%;overflow:hidden;border:1px solid #eaeae5;background:#fcfbf7}
+.tg-whole-page .tg-answer-svg{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--tg-rotated-width,100%);height:auto;max-width:none;max-height:none;touch-action:pan-y}
+.tg-whole-current{margin-right:auto;align-self:center;color:#999;font-size:1.8cqw}

@@ -67,7 +67,7 @@ function logicSidebar() {
     <div class="logic-overlay" data-logic-overlay hidden></div>
     <aside class="logic-sidebar" data-logic-sidebar aria-label="教师端批改业务规则" aria-hidden="true">
       <div class="logic-sidebar-header"><div><span class="logic-sidebar-eyebrow">教师端批改调整</span><h2>大题与子题作答展示规则</h2></div><button class="logic-close" data-close-logic aria-label="关闭业务逻辑">×</button></div>
-      <div class="logic-sidebar-content"><h3>一、大题级作答</h3><ul><li>存在大题级作答图片时，在学生答案区域顶部统一展示，按上传顺序切换查看，不在各小题下重复展示。</li><li>不存在大题级作答图片时，不展示大题作答区域。</li></ul><h3>二、子题级作答</h3><ul><li>有独立纸质答案或有效手写内容时，沿用原有子题作答图片展示及批改方式。</li><li>无独立作答且有大题级作答时，不展示子题作答图片区，只保留评分及批注。</li><li>大题、子题均无作答时，沿用未作答展示逻辑。</li></ul><h3>三、评分与批注</h3><ul><li>各小题独立评分，批注及批注结果展示在对应小题下方；大题得分为各小题得分之和。</li><li>大题图片批改笔迹归属于大题图片；子题图片笔迹归属于对应子题图片。</li></ul><h3>四、原型场景</h3><p>第一大题：仅大题作答；第二大题：混合作答；第三大题：仅子题作答。示例题干相同，用于对比布局。</p><p>图像、学生信息、语音、微课为模拟数据，不连接实际业务服务。</p></div>
+      <div class="logic-sidebar-content"><h3>一、大题级作答</h3><ul><li>存在大题级作答图片时，在学生答案区域顶部统一展示，按上传顺序纵向排列；作答图片区域高度固定，超出时在区域内上下滚动查看，不在各小题下重复展示。</li><li>不存在大题级作答图片时，不展示大题作答区域。</li></ul><h3>二、子题级作答</h3><ul><li>有独立纸质答案或有效手写内容时，沿用原有子题作答图片展示及批改方式。</li><li>无独立作答且有大题级作答时，不展示子题作答图片区，只保留评分及批注。</li><li>大题、子题均无作答时，沿用未作答展示逻辑。</li></ul><h3>三、评分与批注</h3><ul><li>各小题独立评分，批注及批注结果展示在对应小题下方；大题得分为各小题得分之和。</li><li>大题图片批改笔迹归属于大题图片；子题图片笔迹归属于对应子题图片。</li></ul><h3>四、原型场景</h3><p>第一大题：仅大题作答；第二大题：混合作答；第三大题：仅子题作答。示例题干相同，用于对比布局。</p><p>图像、学生信息、语音、微课为模拟数据，不连接实际业务服务。</p></div>
     </aside>`;
   return `
     <div class="logic-overlay" data-logic-overlay hidden></div>
@@ -556,8 +556,20 @@ const teacherPad = (function makeTeacher(){
     const h=Math.max(170,55+img.lines.length*28);
     return `<svg class="tg-answer-svg ${interactive?"tg-ink":""}" ${interactive?`data-tg-ink="${img.id}"`:""} viewBox="0 0 560 ${h}" role="img" aria-label="${img.type}示例图片" style="transform:rotate(${img.rotation}deg)"><rect width="560" height="${h}" fill="${img.type==="手写答案"?"#ffffff":"#fcfbf7"}"/>${Array.from({length:Math.ceil(h/28)},(_,i)=>`<path d="M20 ${30+i*28} H540" stroke="#e8e7e0" stroke-width=".8"/>`).join("")}<g fill="#3c4248" font-size="18" font-style="italic" font-family="KaiTi, STKaiti, serif">${img.lines.map((line,i)=>`<text x="${i===0?23:40}" y="${29+i*28}">${escapeText(line)}</text>`).join("")}</g><g fill="none" stroke-linecap="round" stroke-linejoin="round">${img.marks.map(m=>`<polyline points="${m.points.map(p=>p.join(",")).join(" ")}" stroke="${m.color}" stroke-width="${m.width}"/>`).join("")}</g></svg>`;
   }
+  function wholeImageGroup(images,title){
+    const img=images[0];
+    return `<div class="tg-image-group tg-whole-group">
+      <div class="tg-image-heading"><span class="tg-section-name">${title}</span></div>
+      <div class="tg-image-tools tg-whole-tools">${images.length>1?'<span class="tg-whole-current" data-tg-whole-current>第1张</span>':""}${[["rotate","旋转"],["pen","批改笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空笔迹"],["expand","放大"]].map(([t,l])=>`<button aria-label="${l}" title="${l}" data-tg-tool="${t}" data-tg-image="${img.id}" class="${pen===t?"active":""}">${icon(t)}</button>`).join("")}</div>
+      <div class="tg-whole-scroll" tabindex="0" role="region" aria-label="整题作答图片，上下滚动查看">${images.map((im,i)=>{
+        const h=Math.max(170,55+im.lines.length*28),sideways=im.rotation%180!==0;
+        return `<div class="tg-whole-page" data-tg-whole-page="${im.id}" data-tg-whole-index="${i}" style="aspect-ratio:${sideways?h:560}/${sideways?560:h};--tg-rotated-width:${sideways?560/h*100:100}%">${answerSvg(im,true)}</div>`;
+      }).join("")}</div>
+    </div>`;
+  }
   function imageGroup(images,key,title){
     if(!images.length)return "";
+    if(key==="whole")return wholeImageGroup(images,title);
     const index=Math.min(picks[key]||0,images.length-1),img=images[index];
     return `<div class="tg-image-group">
       <div class="tg-image-heading"><span class="tg-section-name">${title}</span><span class="tg-image-type">${title==="作答内容"&&key!=="whole"?img.type:""}</span></div>
@@ -587,6 +599,7 @@ const teacherPad = (function makeTeacher(){
   function grade(keepScroll=true){
     page="grade";
     const old=app.querySelector(".tg-answer-scroll"), scroll=keepScroll&&old?old.scrollTop:0;
+    const oldWhole=app.querySelector(".tg-whole-scroll"), wholeScroll=keepScroll&&oldWhole?oldWhole.scrollTop:0;
     const r=records[active],hasWhole=r.whole.length>0;
     const total=r.parts.reduce((sum,p)=>sum+(p.score??0),0), allDone=records.every(q=>q.parts.every(p=>p.score!==null));
     renderPreview(`<div class="prototype-shell tg-shell tg-grade-shell"><section class="tg-grade" aria-label="PAD教师端批改页面">
@@ -605,6 +618,29 @@ const teacherPad = (function makeTeacher(){
       <dialog class="tg-dialog"><div class="tg-dialog-head"><strong class="tg-dialog-title"></strong><button data-tg-dialog-close aria-label="关闭">×</button></div><div class="tg-dialog-body"></div></dialog>
       </section></div>`);
     const scroller=app.querySelector(".tg-answer-scroll");scroller.scrollTop=scroll;
+    const wholeScroller=app.querySelector(".tg-whole-scroll");
+    if(wholeScroller){
+      wholeScroller.scrollTop=wholeScroll;
+      const pages=Array.from(wholeScroller.querySelectorAll("[data-tg-whole-page]"));
+      const setTarget=page=>{
+        if(!page)return;
+        app.querySelectorAll(".tg-whole-tools [data-tg-image]").forEach(button=>{button.dataset.tgImage=page.dataset.tgWholePage});
+        const label=app.querySelector("[data-tg-whole-current]");
+        if(label)label.textContent="第"+(Number(page.dataset.tgWholeIndex)+1)+"张";
+      };
+      const syncTarget=()=>{
+        const rect=wholeScroller.getBoundingClientRect();
+        let best=pages[0],max=-1;
+        for(const page of pages){
+          const p=page.getBoundingClientRect(),visible=Math.max(0,Math.min(rect.bottom,p.bottom)-Math.max(rect.top,p.top));
+          if(visible>max){max=visible;best=page}
+        }
+        setTarget(best);
+      };
+      wholeScroller.addEventListener("scroll",syncTarget,{passive:true});
+      pages.forEach(page=>page.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")setTarget(page)}));
+      syncTarget();
+    }
     const toolBar=app.querySelector(".terminal-toolbar"), info=document.createElement("span");
     info.className="tg-scene-label";info.textContent="当前场景："+labels[active];toolBar.insertBefore(info,toolBar.querySelector(".logic-toggle"));
     bind("[data-tg-question]",el=>{active=Number(el.dataset.tgQuestion);picks={};grade(false)});
@@ -640,7 +676,7 @@ const teacherPad = (function makeTeacher(){
       function point(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const matrix=svg.getScreenCTM();if(!matrix)return [0,0];const x=p.matrixTransform(matrix.inverse());return [Math.round(x.x),Math.round(x.y)]}
       function redraw(){svg.lastElementChild.innerHTML=img.marks.map(m=>`<polyline points="${m.points.map(p=>p.join(",")).join(" ")}" stroke="${m.color}" stroke-width="${m.width}"/>`).join("")}
       function erase(p){img.marks=img.marks.filter(m=>!m.points.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<18));redraw()}
-      svg.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();svg.setPointerCapture(e.pointerId);const p=point(e);if(pen==="eraser"){current={erase:true};erase(p)}else{current={points:[p,[p[0]+.1,p[1]+.1]],color:pen==="pencil"?"#ba554a":"#db3e36",width:pen==="pencil"?1.4:2.8};img.marks.push(current);redraw()}});
+      svg.addEventListener("pointerdown",e=>{if(e.button!==0||(e.pointerType==="touch"&&svg.closest(".tg-whole-scroll")))return;e.preventDefault();svg.setPointerCapture(e.pointerId);const p=point(e);if(pen==="eraser"){current={erase:true};erase(p)}else{current={points:[p,[p[0]+.1,p[1]+.1]],color:pen==="pencil"?"#ba554a":"#db3e36",width:pen==="pencil"?1.4:2.8};img.marks.push(current);redraw()}});
       svg.addEventListener("pointermove",e=>{if(!current)return;const p=point(e);if(current.erase)erase(p);else{current.points.push(p);redraw()}});
       ["pointerup","pointercancel","lostpointercapture"].forEach(n=>svg.addEventListener(n,()=>{current=null}));
     });
