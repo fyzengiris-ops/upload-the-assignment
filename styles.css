@@ -847,3 +847,20 @@ button {
 .pa-annotation-body li{margin:5px 0;line-height:1.65}
 .pa-annotation-body .logic-emphasis{margin:0 0 8px;font-size:13px}
 @media(max-width:700px){.pa-frame .pa-annotation{width:17px;height:17px;font-size:9px;border-width:1px}.pa-frame .pa-ann-module{right:0;top:-2px}.pa-frame .pa-ann-data{left:0;top:-2px}.pa-frame .pa-ann-upload{left:-2px}.pa-frame .pa-ann-tabs{right:1px}.pa-frame .pa-ann-progress{left:0}}
+
+
+/* 教师端批改需求角标：与学生端使用相同气泡样式。 */
+.tg-grade .tg-question-tabs,.tg-grade .tg-student-head,.tg-grade .tg-image-heading,.tg-grade .tg-image-tools,.tg-grade .tg-whole-annotation-anchor,.tg-grade .tg-part,.tg-grade .tg-score-row{position:relative}
+.tg-grade .tg-annotation{position:absolute;z-index:5;display:grid;place-items:center;width:clamp(19px,3.5cqw,24px);height:clamp(19px,3.5cqw,24px);min-width:0;min-height:0;flex:none;box-sizing:border-box;padding:0;margin:0;border:2px solid #fff;border-radius:50%;background:#ef9b30;color:#fff;font:700 clamp(10px,1.85cqw,12px)/1 Arial,"Microsoft YaHei",sans-serif;white-space:nowrap;box-shadow:0 1px 4px #9c652328;cursor:help;transform:none}
+.tg-grade .tg-annotation:hover,.tg-grade .tg-annotation[aria-expanded="true"]{background:#d97c14;box-shadow:0 0 0 2px #f4c487}
+.tg-grade .tg-annotation:focus-visible{outline:2px solid #d97c14;outline-offset:2px}
+.tg-grade .tg-ann-scenes{right:1.1cqw;bottom:.2cqw}
+.tg-grade .tg-ann-data{left:-3.0cqw;top:-1.1cqw}
+.tg-grade .tg-ann-whole{left:auto;right:0;top:-.35cqw}
+.tg-grade .tg-ann-tools{left:0;top:0}
+.tg-grade .tg-ann-scroll{right:-2.3cqw;top:1cqw}
+.tg-grade .tg-ann-part{left:-3.1cqw;top:.05cqw}
+.tg-grade .tg-ann-score{left:40%;top:-2.25cqw}
+.tg-grade .tg-ann-note{right:-1.8cqw;top:-2.25cqw}
+.tg-grade .tg-whole-group .tg-image-heading .tg-section-name{padding-right:4cqw}
+.tg-grade .tg-ann-scenes{background:#ef9b30;color:#fff;border:2px solid #fff}
