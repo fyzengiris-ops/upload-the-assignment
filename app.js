@@ -348,7 +348,7 @@ const teacherPad = (function makeTeacher(){
     const img=images[0];
     return `<div class="tg-image-group tg-whole-group">
       <div class="tg-image-heading"><span class="tg-section-name">${title}</span></div>
-      <div class="tg-image-tools tg-whole-tools">${images.length>1?'<span class="tg-whole-current" data-tg-whole-current>第1张</span>':""}${[["rotate","旋转"],["pen","批改笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空笔迹"],["expand","放大"]].map(([t,l])=>`<button aria-label="${l}" title="${l}" data-tg-tool="${t}" data-tg-image="${img.id}" class="${pen===t?"active":""}">${icon(t)}</button>`).join("")}</div>
+      <div class="tg-image-tools tg-whole-tools">${[["rotate","旋转"],["pen","批改笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空笔迹"],["expand","放大"]].map(([t,l])=>`<button aria-label="${l}" title="${l}" data-tg-tool="${t}" data-tg-image="${img.id}" class="${pen===t?"active":""}">${icon(t)}</button>`).join("")}</div>
       <div class="tg-whole-scroll" tabindex="0" role="region" aria-label="整题作答图片，上下滚动查看">${images.map((im,i)=>{
         const h=Math.max(170,55+im.lines.length*28),sideways=im.rotation%180!==0;
         return `<div class="tg-whole-page" data-tg-whole-page="${im.id}" data-tg-whole-index="${i}" style="aspect-ratio:${sideways?h:560}/${sideways?560:h};--tg-rotated-width:${sideways?560/h*100:100}%">${answerSvg(im,true)}</div>`;
@@ -413,8 +413,6 @@ const teacherPad = (function makeTeacher(){
       const setTarget=page=>{
         if(!page)return;
         app.querySelectorAll(".tg-whole-tools [data-tg-image]").forEach(button=>{button.dataset.tgImage=page.dataset.tgWholePage});
-        const label=app.querySelector("[data-tg-whole-current]");
-        if(label)label.textContent="第"+(Number(page.dataset.tgWholeIndex)+1)+"张";
       };
       const syncTarget=()=>{
         const rect=wholeScroller.getBoundingClientRect();
