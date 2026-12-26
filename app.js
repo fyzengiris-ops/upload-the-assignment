@@ -14,7 +14,7 @@ function terminalToolbar() {
         <button class="terminal-option ${currentTerminal === "classReview" ? "active" : ""}" type="button" data-terminal="classReview">PAD教师端-课内作业讲评</button>
         <button class="terminal-option ${currentTerminal === "pcReport" ? "active" : ""}" type="button" data-terminal="pcReport">PC教师端-作业报告</button>
       </div>
-      <button class="logic-toggle" type="button" data-open-logic>需求背景</button>
+      <button class="logic-toggle" type="button" data-open-logic>需求概述</button>
     </div>
   `;
 }
@@ -22,15 +22,17 @@ function terminalToolbar() {
 function logicSidebar() {
   return `
     <div class="logic-overlay" data-logic-overlay hidden></div>
-    <aside class="logic-sidebar" data-logic-sidebar aria-label="需求背景" aria-hidden="true">
-      <div class="logic-sidebar-header"><h2>需求背景</h2><button class="logic-close" data-close-logic aria-label="关闭需求背景">×</button></div>
+    <aside class="logic-sidebar" data-logic-sidebar aria-label="需求概述" aria-hidden="true">
+      <div class="logic-sidebar-header"><h2>需求概述</h2><button class="logic-close" data-close-logic aria-label="关闭需求概述">×</button></div>
       <div class="logic-sidebar-content">
-        <h3>学生端答题</h3>
-        <p>学生在纸上连续完成多个子题后，需逐个上传答案，操作繁琐。本次新增整道大题统一上传能力，保留子题独立上传及手写作答。</p>
-        <h3>教师端批改</h3>
-        <p>适配大题级作答图片，统一展示整题答案，按需展示子题独立作答内容，保留子题评分及批注能力。</p>
-        <h3>关联业务</h3>
-        <p>作业讲评、课内作业讲评及PC作业报告涉及作答内容的读取与展示，需同步评估兼容方案。</p>
+        <h3>一、需求背景</h3>
+        <p><strong>学生端答题：</strong>学生在纸上连续完成多个子题后，需逐个上传答案，操作繁琐。本次新增整道大题统一上传能力，保留子题独立上传及手写作答。</p>
+        <p><strong>教师端批改：</strong>适配大题级作答图片，统一展示整题答案，按需展示子题独立作答内容，保留子题评分及批注能力。</p>
+        <h3>二、改造范围</h3>
+        <ul><li>PAD学生端—提交作答：新增大题级纸质答案上传，调整作答状态及提交校验。</li><li>PAD教师端—批改：调整整题及子题作答内容的展示与批改规则。</li></ul>
+        <h3>三、影响范围</h3>
+        <ul><li>PAD教师端—作业讲评：学生作答内容。</li><li>PAD教师端—课内作业讲评：查看作答、学生答题记录。</li><li>PC教师端—作业报告：个人维度下题目答题详情的作答内容。</li></ul>
+        <p>上述三个关联业务统一适配大题级及子题级作答内容的读取与展示规则。</p>
       </div>
     </aside>`;
 }
@@ -775,12 +777,61 @@ const classReviewPad = (function makeClassReview(){
 
 const pcReport = (function makePcReport(){
   let sub=0, detail="stats", imageOpen=false, markedOnly=false;
+  const annotationRules={"01":{"title":"学生作答内容展示规则","body":"<h4>适用范围</h4><p>支持大题级纸质答案上传的带子题大题。教师仍按子题维度查看学生作答内容。</p><h4>展示规则</h4><ul><li><b>学生仅大题提交作答：</b>从该大题下任一子题进入查看，均展示学生提交的全部大题级作答图片，按学生上传图片的顺序展示。</li><li><b>学生大题子题混合作答：</b>先展示该大题的全部大题级作答图片（按上传顺序），再展示当前所查看子题独立提交的纸质答案图片或手写作答内容。若当前子题无独立作答内容，则仅展示大题级图片；不展示其他子题的独立作答内容。</li><li><b>学生仅子题作答：</b>沿用原有子题作答内容的读取及展示规则，不做调整。</li></ul><h4>保留规则</h4><p>子题独立图片及手写内容的展示方式、当前子题得分及其他作业报告业务逻辑保持不变。</p>"}};
   const rates=[100,0,0,0,0,0,0,0,0,50,0,0,0,0,37.5,0,0];
   const buckets=["全错","(0-1]分","(1-2]分","(2-3]分","(3-4)分","全对"];
   const title="广东省阳江一中高二（上）大练习数学试卷（六）";
   const frac=(a,b)=>`<span class="rv-frac"><span>${a}</span><span>${b}</span></span>`;
   function bind(sel,fn){app.querySelectorAll(sel).forEach(el=>el.addEventListener("click",()=>fn(el)))}
   function picture(){return `<svg class="pr-answer-pic" viewBox="0 0 480 300" role="img" aria-label="学生作答图片示意"><rect width="480" height="300" rx="5" fill="#f6f7f7"/><rect width="480" height="30" fill="#60ca91"/><g fill="#fff" font-size="9"><text x="10" y="18">〈 返回</text><text x="240" y="18" text-anchor="middle">广东省阳江一中高二（上）</text></g><rect x="5" y="36" width="230" height="257" rx="4" fill="white"/><rect x="240" y="36" width="235" height="257" rx="4" fill="white"/><g font-size="10" fill="#555"><text x="14" y="53" font-weight="bold">材料题</text><text x="14" y="74">新型冠状病毒感染的肺炎治疗过程中，</text><text x="14" y="88">需要某医药公司生产某种药品。</text><text x="14" y="105">年固定成本为250万元，每生产 x 千件</text><text x="14" y="119">需另投入成本为 C(x)。</text><text x="14" y="142">C(x) = ⅓x² + 10x</text><text x="250" y="53" font-weight="bold">第1小题　　第2小题</text><text x="250" y="76">写出年利润 L(x) 的函数解析式。</text></g><path d="M5 60H235M240 60H475" stroke="#eee"/><path d="M252 61h35" stroke="#60ca91" stroke-width="2"/><rect x="250" y="94" width="70" height="17" rx="2" fill="white" stroke="#60ca91"/><text x="285" y="106" text-anchor="middle" font-size="8" fill="#60ca91">上传纸质答案</text><rect x="250" y="121" width="215" height="160" fill="#fff" stroke="#eee"/>${Array.from({length:6},(_,i)=>`<path d="M258 ${140+i*24}H457" stroke="#eee"/>`).join("")}</svg>`}
+  function bindAnnotations(){
+    const bubble=app.querySelector(".pr-annotation-popover"), buttons=Array.from(app.querySelectorAll("[data-pr-annotation]"));
+    if(!bubble)return;
+    let active=null,pinned=false,hideTimer=null;
+    function cancelHide(){if(hideTimer!==null){clearTimeout(hideTimer);hideTimer=null}}
+    function hide(){
+      cancelHide();if(active){active.setAttribute("aria-expanded","false");active.removeAttribute("aria-describedby")}
+      active=null;pinned=false;bubble.hidden=true;
+    }
+    function place(){
+      if(!active||bubble.hidden)return;
+      const anchor=active.getBoundingClientRect(), viewW=document.documentElement.clientWidth,viewH=document.documentElement.clientHeight;
+      const w=bubble.offsetWidth,h=bubble.offsetHeight, gap=9, inset=12;
+      let left=anchor.left-w-gap;
+      if(left<inset)left=anchor.right+gap;
+      left=Math.max(inset,Math.min(left,viewW-w-inset));
+      const top=Math.max(68,Math.min(anchor.top+(anchor.height-h)/2,viewH-h-inset));
+      bubble.style.left=left+"px";bubble.style.top=top+"px";
+    }
+    function open(btn){
+      cancelHide();
+      if(active!==btn){
+        if(active){active.setAttribute("aria-expanded","false");active.removeAttribute("aria-describedby")}
+        active=btn;pinned=false;
+        const id=btn.dataset.prAnnotation,rule=annotationRules[id];
+        bubble.innerHTML=`<div class="pa-annotation-title"><span>${id}</span><strong>${rule.title}</strong></div><div class="pa-annotation-body">${rule.body}</div>`;
+        bubble.scrollTop=0;
+      }
+      btn.setAttribute("aria-expanded","true");btn.setAttribute("aria-describedby","pr-annotation-popover");
+      bubble.hidden=false;place();
+    }
+    function scheduleHide(){cancelHide();if(!pinned)hideTimer=setTimeout(()=>{if(bubble.isConnected)hide()},260)}
+    buttons.forEach(btn=>{
+      btn.addEventListener("mouseenter",()=>open(btn));
+      btn.addEventListener("mouseleave",scheduleHide);
+      btn.addEventListener("focus",()=>open(btn));
+      btn.addEventListener("blur",scheduleHide);
+      btn.addEventListener("click",e=>{e.stopPropagation();if(active===btn&&pinned){hide();return}open(btn);pinned=true});
+      btn.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();hide()}});
+    });
+    bubble.addEventListener("mouseenter",cancelHide);
+    bubble.addEventListener("mouseleave",scheduleHide);
+    bubble.addEventListener("wheel",e=>e.stopPropagation(),{passive:true});
+    const shell=app.querySelector(".pr-shell");
+    shell.addEventListener("pointerdown",e=>{if(active&&!e.target.closest(".pr-annotation,.pr-annotation-popover"))hide()});
+    shell.addEventListener("wheel",e=>{if(active&&!e.target.closest(".pr-annotation-popover"))hide()},{passive:true});
+    app.querySelector("[data-open-logic]")?.addEventListener("click",hide);
+  }
   function render(){
     const scroll=window.scrollY;
     renderPreview(`<div class="prototype-shell pr-shell"><section class="pr-frame" aria-label="PC教师端作业报告">
@@ -795,12 +846,13 @@ const pcReport = (function makePcReport(){
       <section class="pr-question-card"><h2>题目</h2><div class="pr-question-kind"><b>【解答题】</b> <span>分值:8分</span></div>
       <div class="pr-stem rv-formula">在① ${frac("b","a")} = ${frac("cos B + 1","√3 sin A")}，② 2b sin A = a tan B，③ (a − c) sin A + c sin(A + B)，补充在下面的横线上，并加以解答。<div>已知 △ABC 的内角 A，B，C 所对的边分别是 a，b，c，满足____。</div></div>
       <div class="pr-subtabs" role="tablist">${[0,1].map(i=>`<button data-pr-sub="${i}" role="tab" aria-selected="${i===sub}" class="${i===sub?"active":""}">第${i+1}小题</button>`).join("")}</div>
-      <div class="pr-sub-content"><div class="pr-sub-head"><div><b>【问答题】</b> <small>分值:4分</small></div><span class="pr-hand-score">✓ ${sub===0?1:2}</span></div><div class="pr-sub-stem rv-formula">${sub===0?"求角 B；":"求 △ABC 的面积。"}</div><strong class="pr-answer-label">作答内容:</strong><button class="pr-thumbnail" data-pr-image aria-label="查看作答图片">${picture()}</button>
+      <div class="pr-sub-content"><div class="pr-sub-head"><div><b>【问答题】</b> <small>分值:4分</small></div><span class="pr-hand-score">✓ ${sub===0?1:2}</span></div><div class="pr-sub-stem rv-formula">${sub===0?"求角 B；":"求 △ABC 的面积。"}</div><div class="pr-answer-label"><strong>作答内容:</strong><button type="button" class="pr-annotation" data-pr-annotation="01" aria-label="01 学生作答内容展示规则" aria-expanded="false">01</button></div><button class="pr-thumbnail" data-pr-image aria-label="查看作答图片">${picture()}</button>
       <div class="pr-detail"><div class="pr-detail-tabs"><button data-pr-detail="stats" class="${detail==="stats"?"active":""}">答题情况</button><button data-pr-detail="analysis" class="${detail==="analysis"?"active":""}">答案解析</button></div><div class="pr-detail-body">${detail==="stats"?buckets.map((g,i)=>`<div>${g}： <span class="${i===(sub===0?1:2)?"green":""}">${i===(sub===0?1:2)?"1人 占比100%":"0人 占比0%"}</span></div>`).join(""):`<div><b>【答案】</b> ${sub===0?`B = ${frac("π","3")}`:"面积为 √3 / 2（示意）"}</div><p>【解析】结合正弦定理和三角恒等关系求解。</p>`}</div></div></div></section>
       </section></div></div></main>
       ${imageOpen?`<div class="pr-modal" role="dialog" aria-label="作答图片预览"><button data-pr-image-close aria-label="关闭图片">×</button><div>${picture()}</div></div>`:""}
-      </section></div>`);
+      </section><div class="pa-annotation-popover pr-annotation-popover" id="pr-annotation-popover" role="tooltip" hidden></div></div>`);
     window.scrollTo(0,scroll);
+    bindAnnotations();
     bind("[data-pr-sub]",el=>{sub=Number(el.dataset.prSub);detail="stats";render()});
     bind("[data-pr-detail]",el=>{detail=el.dataset.prDetail;render()});
     bind("[data-pr-image]",()=>{imageOpen=true;render()});
