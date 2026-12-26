@@ -846,6 +846,9 @@ button {
 .pa-annotation-body ul{margin:5px 0 8px;padding-left:18px}
 .pa-annotation-body li{margin:5px 0;line-height:1.65}
 .pa-annotation-body .logic-emphasis{margin:0 0 8px;font-size:13px}
+/* 教师端批改 02：跨批改场景及作业类型的强提示 */
+.tg-annotation-popover .pa-annotation-body .logic-emphasis{margin:12px 0 4px;padding:13px 15px;border:1px solid #a7dfbe;border-left:6px solid #23985d;border-radius:6px;background:#e0f6e8;color:#165b36;font-size:15px;font-weight:700;line-height:1.7;box-shadow:0 2px 8px rgba(35,152,93,.1)}
+
 @media(max-width:700px){.pa-frame .pa-annotation{width:17px;height:17px;font-size:9px;border-width:1px}.pa-frame .pa-ann-module{right:0;top:-2px}.pa-frame .pa-ann-data{left:0;top:-2px}.pa-frame .pa-ann-upload{left:-2px}.pa-frame .pa-ann-tabs{right:1px}.pa-frame .pa-ann-progress{left:0}}
 
 
