@@ -285,35 +285,35 @@ const teacherPad = (function makeTeacher(){
   const annotationRules={
   "01": {
     "title": "作答场景及展示规则",
-    "body": "<h4>适用范围</h4><p>学生端新增大题级纸质答案上传能力后，教师端按当前学生、当前大题实际提交的作答内容决定展示结构。</p><h4>展示规则</h4><ul><li><b>仅大题作答：</b>顶部展示整题作答内容；各子题仅展示评分及批注，不重复展示整题图片。</li><li><b>混合作答：</b>顶部展示整题作答内容；存在独立作答的子题，展示其独立作答图片、评分及批注；无独立作答的子题仅展示评分及批注。</li><li><b>仅子题作答：</b>不展示整题作答内容区域，各子题沿用原有批改展示规则。</li><li>大题及子题均未作答时，沿用原有未作答展示及批改规则。</li></ul><p>原型第一、第二、第三大题分别模拟上述前三种场景，并非实际产品新增三种批改模式。</p>"
+    "body": "<h4>适用范围</h4><p>学生端新增大题级纸质答案上传能力后，教师端按当前学生、当前大题实际提交的作答内容决定展示结构。</p><h4>展示规则</h4><ul><li><b>学生仅大题提交作答：</b>学生仅提交大题级纸质答案，各子题均无独立作答内容。顶部展示整题作答内容；各子题仅展示评分及批注，不重复展示整题图片。</li><li><b>学生大题子题混合作答：</b>学生提交大题级纸质答案，同时至少一个子题存在独立纸质答案或手写作答内容。顶部展示整题作答内容；存在独立作答的子题，展示其独立作答图片、评分及批注；无独立作答的子题仅展示评分及批注。</li><li><b>学生仅子题作答：</b>学生未提交大题级纸质答案，至少一个子题存在独立纸质答案或手写作答内容。不展示整题作答内容区域，各子题沿用原有批改展示规则。</li><li>大题及子题均未作答时，沿用原有未作答展示及批改规则。</li></ul><p>原型第一、第二、第三大题分别模拟上述前三种场景，并非实际产品新增三种批改模式。</p>"
   },
   "02": {
-    "title": "整题作答内容",
-    "body": "<h4>显示规则</h4><ul><li>当前学生在当前大题下存在至少一张大题级纸质答案图片时，在学生答案区域顶部、各子题批改区域之前展示【整题作答内容】。</li><li>无大题级图片时，不展示该区域及其工具栏，不预留空白占位。</li><li>展示当前大题实际提交的全部大题级图片，按照学生上传成功的先后顺序排列。</li><li>整题图片仅展示一次，不在各子题下重复展示，也不自动拆分为子题图片。</li></ul>"
+    "title": "数据读取及兼容规则",
+    "body": "<h4>数据读取</h4><ul><li>按当前学生、当前大题读取大题级纸质答案；按对应子题读取原有纸质答案及手写作答内容。</li><li>大题级图片、子题级作答内容、图片批改笔迹、子题评分及批注保持各自归属，不将整题图片复制到各子题记录。</li><li>不存在大题级图片的作业（包括历史作业），沿用原有子题级数据读取及展示规则；不因新增区域改变原有作答和批改记录。</li><li>答案与解析、批改结果保存及其他未涉及的原有能力保持不变。</li></ul><p class=\"logic-emphasis\">本次原型展示按题批改场景。按人批改场景也需与按题批改场景做相同处理；对错作业和分数作业均需做相同处理。</p>"
   },
   "03": {
-    "title": "整题图片查看",
-    "body": "<h4>展示与操作规则</h4><ul><li>整题作答图片区域高度固定，图片按上传顺序从上至下连续排列，不采用左右切换翻页方式。</li><li>图片总高度超出固定区域时，显示纵向滚动条，教师在该区域内上下滚动查看；未超出时无需滚动。</li><li>不显示【第X张】等图片序号统计信息。</li><li>图片数量增加不改变图片区域的固定高度，避免将下方子题评分区域不断向下推移。</li><li>教师修改评分或批注时保留当前图片滚动位置；切换大题时从顶部开始查看。</li></ul>"
-  },
-  "04": {
     "title": "图片批改工具",
     "body": "<h4>操作规则</h4><ul><li>整题作答图片复用原有图片旋转、批改笔、铅笔、橡皮擦、清空笔迹及放大查看能力。</li><li>多张整题图片分别支持批改，批改笔迹记录在实际操作的图片上。</li><li>旋转、清空笔迹及放大等针对单张图片的操作作用于当前查看或选中的图片，不影响其他图片。</li><li>子题独立作答图片继续沿用原有批改工具及图片查看方式。</li></ul><h4>数据规则</h4><p>大题级图片批改笔迹归属于对应大题图片；子题级图片批改笔迹归属于对应子题图片。图片批改笔迹不替代子题评分或批注。</p>"
   },
+  "04": {
+    "title": "整题作答内容",
+    "body": "<h4>显示规则</h4><ul><li>当前学生在当前大题下存在至少一张大题级纸质答案图片时，在学生答案区域顶部、各子题批改区域之前展示【整题作答内容】。</li><li>无大题级图片时，不展示该区域及其工具栏，不预留空白占位。</li><li>展示当前大题实际提交的全部大题级图片，按照学生上传成功的先后顺序排列。</li><li>整题图片仅展示一次，不在各子题下重复展示，也不自动拆分为子题图片。</li></ul>"
+  },
   "05": {
+    "title": "整题图片查看",
+    "body": "<h4>展示与操作规则</h4><ul><li>整题作答图片区域高度固定，图片按上传顺序从上至下连续排列，不采用左右切换翻页方式。</li><li>图片总高度超出固定区域时，显示纵向滚动条，教师在该区域内上下滚动查看；未超出时无需滚动。</li><li>图片数量增加不改变图片区域的固定高度，避免将下方子题评分区域不断向下推移。</li></ul>"
+  },
+  "06": {
     "title": "子题作答内容",
     "body": "<h4>显示规则</h4><ul><li>存在子题独立纸质答案或有效手写作答内容时，展示该子题的独立作答图片，沿用原有纸质答案及手写内容转图片的展示规则。</li><li>一个子题存在多张独立作答图片时，沿用原有图片切换查看方式。</li><li>存在大题级作答图片、但当前子题无独立作答内容时，隐藏该子题的作答图片区域及对应图片工具，不显示【未作答】占位；保留子题序号、分值、评分及批注。</li><li>不存在大题级作答图片时，子题有无作答的显示规则均保持不变。</li><li>子题按照原题顺序展示，不因是否有独立作答内容而调整顺序。</li></ul>"
   },
-  "06": {
+  "07": {
     "title": "子题评分",
     "body": "<h4>操作及统计规则</h4><ul><li>评分仍以子题为单位，所有子题均保留原有评分按钮及分数输入框，包括无独立作答图片但有整题作答的子题。</li><li>评分取值、分值限制、满分按钮、已批改状态及批改完成校验均复用原有规则。</li><li>教师依据整题作答内容及对应子题的独立作答内容进行判断，各子题独立评分，互不影响。</li><li>大题总得分为各子题得分之和，不新增独立的大题评分项，不重复计分。</li></ul><p>原型默认满分为展示示例，不代表实际产品修改默认评分规则。</p>"
   },
-  "07": {
+  "08": {
     "title": "子题批注",
     "body": "<h4>操作及归属规则</h4><ul><li>各子题保留原有【批注】入口，批注能力及发送范围沿用原有业务规则。</li><li>批注及批注结果归属于对应子题，并在对应子题评分区域下方展示。</li><li>即使当前子题无独立作答图片，只要存在整题作答内容，仍可对该子题单独评分及批注。</li><li>大题图片上的批改笔迹与子题批注独立保存，不新增整题级文字、语音、图片或微课批注入口。</li></ul>"
-  },
-  "08": {
-    "title": "数据读取及兼容规则",
-    "body": "<h4>数据读取</h4><ul><li>按当前学生、当前大题读取大题级纸质答案；按对应子题读取原有纸质答案及手写作答内容。</li><li>大题级图片、子题级作答内容、图片批改笔迹、子题评分及批注保持各自归属，不将整题图片复制到各子题记录。</li><li>不存在大题级图片的作业（包括历史作业），沿用原有子题级数据读取及展示规则；不因新增区域改变原有作答和批改记录。</li><li>答案与解析、批改结果保存及其他未涉及的原有能力保持不变。</li></ul><p class=\"logic-emphasis\">本次原型展示按题批改场景。其他批改模式是否复用相同页面及规则，需结合实际系统确认；原型未接入真实保存服务。</p>"
   }
 };
   function mark(id,pos=""){return `<button type="button" class="tg-annotation ${pos}" data-tg-annotation="${id}" aria-label="${id} ${annotationRules[id].title}" aria-expanded="false">${id}</button>`}
@@ -379,9 +379,9 @@ const teacherPad = (function makeTeacher(){
   function wholeImageGroup(images,title){
     const img=images[0];
     return `<div class="tg-image-group tg-whole-group">
-      <div class="tg-image-heading"><span class="tg-section-name">${title}</span>${mark("02","tg-ann-whole")}</div>
-      <div class="tg-image-tools tg-whole-tools">${mark("04","tg-ann-tools")}${[["rotate","旋转"],["pen","批改笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空笔迹"],["expand","放大"]].map(([t,l])=>`<button aria-label="${l}" title="${l}" data-tg-tool="${t}" data-tg-image="${img.id}" class="${pen===t?"active":""}">${icon(t)}</button>`).join("")}</div>
-      <div class="tg-whole-annotation-anchor">${mark("03","tg-ann-scroll")}<div class="tg-whole-scroll" tabindex="0" role="region" aria-label="整题作答图片，上下滚动查看">${images.map((im,i)=>{
+      <div class="tg-image-heading"><span class="tg-section-name">${title}</span>${mark("04","tg-ann-whole")}</div>
+      <div class="tg-image-tools tg-whole-tools">${mark("03","tg-ann-tools")}${[["rotate","旋转"],["pen","批改笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空笔迹"],["expand","放大"]].map(([t,l])=>`<button aria-label="${l}" title="${l}" data-tg-tool="${t}" data-tg-image="${img.id}" class="${pen===t?"active":""}">${icon(t)}</button>`).join("")}</div>
+      <div class="tg-whole-annotation-anchor">${mark("05","tg-ann-scroll")}<div class="tg-whole-scroll" tabindex="0" role="region" aria-label="整题作答图片，上下滚动查看">${images.map((im,i)=>{
         const h=Math.max(170,55+im.lines.length*28),sideways=im.rotation%180!==0;
         return `<div class="tg-whole-page" data-tg-whole-page="${im.id}" data-tg-whole-index="${i}" style="aspect-ratio:${sideways?h:560}/${sideways?560:h};--tg-rotated-width:${sideways?560/h*100:100}%">${answerSvg(im,true)}</div>`;
       }).join("")}</div></div>
@@ -393,7 +393,7 @@ const teacherPad = (function makeTeacher(){
     const index=Math.min(picks[key]||0,images.length-1),img=images[index];
     return `<div class="tg-image-group">
       <div class="tg-image-heading"><span class="tg-section-name">${title}</span><span class="tg-image-type">${title==="作答内容"&&key!=="whole"?img.type:""}</span></div>
-      <div class="tg-image-tools">${key==="p0"&&!records[active].whole.length?mark("04","tg-ann-tools"):""}${[["rotate","旋转"],["pen","批改笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空笔迹"],["expand","放大"]].map(([t,l])=>`<button aria-label="${l}" title="${l}" data-tg-tool="${t}" data-tg-image="${img.id}" class="${pen===t?"active":""}">${icon(t)}</button>`).join("")}</div>
+      <div class="tg-image-tools">${key==="p0"&&!records[active].whole.length?mark("03","tg-ann-tools"):""}${[["rotate","旋转"],["pen","批改笔"],["pencil","铅笔"],["eraser","橡皮擦"],["trash","清空笔迹"],["expand","放大"]].map(([t,l])=>`<button aria-label="${l}" title="${l}" data-tg-tool="${t}" data-tg-image="${img.id}" class="${pen===t?"active":""}">${icon(t)}</button>`).join("")}</div>
       <div class="tg-image-stage">${answerSvg(img,true)}</div>
       ${images.length>1?`<div class="tg-image-pager"><button data-tg-page="${key}" data-tg-index="${index-1}" ${index===0?"disabled":""} aria-label="上一张">‹</button><span>${index+1}/${images.length}</span><button data-tg-page="${key}" data-tg-index="${index+1}" ${index===images.length-1?"disabled":""} aria-label="下一张">›</button></div>`:""}
       </div>`;
@@ -405,9 +405,9 @@ const teacherPad = (function makeTeacher(){
   }
   function partMarkup(part,i,hasWhole){
     return `<section class="tg-part ${part.images.length?"has-images":""}" aria-label="第${i+1}小题批改">
-      ${mark("05","tg-ann-part")}
+      ${mark("06","tg-ann-part")}
       ${part.images.length||!hasWhole?`<div class="tg-part-title">（${i+1}） (4分)</div>${part.images.length?imageGroup(part.images,"p"+i,"作答内容"):'<div class="tg-no-answer">作答内容：未作答</div>'}`:""}
-      <div class="tg-score-row">${i===0?mark("06","tg-ann-score")+mark("07","tg-ann-note"):""}${part.images.length||!hasWhole?"":`<span class="tg-score-label">（${i+1}）(4分)</span>`}<div class="tg-score-buttons">${[0,1,2,3,4].map(s=>`<button data-tg-score="${s}" data-tg-part="${i}" class="${part.score===s?"active":""}">${s===4?"满分":s+"分"}</button>`).join("")}</div><input class="tg-score-input" data-tg-input="${i}" type="number" min="0" max="4" step="0.5" value="${part.score??""}" placeholder="—" aria-label="第${i+1}小题得分"><button class="tg-comment" data-tg-comment="${i}">批注</button></div>
+      <div class="tg-score-row">${i===0?mark("07","tg-ann-score")+mark("08","tg-ann-note"):""}${part.images.length||!hasWhole?"":`<span class="tg-score-label">（${i+1}）(4分)</span>`}<div class="tg-score-buttons">${[0,1,2,3,4].map(s=>`<button data-tg-score="${s}" data-tg-part="${i}" class="${part.score===s?"active":""}">${s===4?"满分":s+"分"}</button>`).join("")}</div><input class="tg-score-input" data-tg-input="${i}" type="number" min="0" max="4" step="0.5" value="${part.score??""}" placeholder="—" aria-label="第${i+1}小题得分"><button class="tg-comment" data-tg-comment="${i}">批注</button></div>
       ${part.notes.map(n=>noteMarkup(n,i)).join("")}
       </section>`;
   }
@@ -477,7 +477,7 @@ const teacherPad = (function makeTeacher(){
       <div class="tg-question-tabs" role="tablist" aria-label="大题切换">${records.map((q,i)=>`<button role="tab" aria-selected="${i===active}" data-tg-question="${i}" class="${i===active?"active":""}">第${digits[i]}大题1${q.parts.some(p=>p.score===null)?'<i></i>':""}</button>`).join("")}${mark("01","tg-ann-scenes")}</div>
       <section class="tg-stem ${r.collapsed?"collapsed":""}"><div class="tg-stem-body">${active+1}. (12分) 【2024秋·肇庆期末】如图所示，质量为m的物块甲通过三段轻绳相连，三段轻绳的结点为O，轻绳OB水平B端与水平台面上的物块乙相连，轻绳OA与竖直方向的夹角为θ，物块甲及物块乙均处于静止状态，物块乙与水平面之间的动摩擦因数为μ，重力加速度为g，设最大静摩擦力等于滑动摩擦力。${diagram()}${qs.map((q,i)=>`<p>(${i+1})${q}</p>`).join("")}</div><button class="tg-stem-toggle" data-tg-collapse>${r.collapsed?"展开 ⌄":"收起 ⌃"}</button></section>
       <div class="tg-answer-scroll"><article class="tg-student-card">
-      <div class="tg-student-head"><strong>学生A答案</strong><span>得分 <b data-tg-total>${total}</b>/12</span>${mark("08","tg-ann-data")}</div>
+      <div class="tg-student-head"><strong>学生A答案</strong><span>得分 <b data-tg-total>${total}</b>/12</span>${mark("02","tg-ann-data")}</div>
       ${hasWhole?imageGroup(r.whole,"whole","整题作答内容"):""}
       <button class="tg-analysis" data-tg-analysis>答案与解析 ${r.analysis?"⌃":"⌄"}</button>
       ${r.analysis?`<div class="tg-analysis-content">${answerLines.map((lines,i)=>`<p><b>(${i+1})</b> ${lines.slice(1).join("；")}</p>`).join("")}</div>`:""}
